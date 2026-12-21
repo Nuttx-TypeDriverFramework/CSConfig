@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <OutputType>Library</OutputType>
+    <IsPackable>true</IsPackable>
+    <PackageId>CSConfig.Hosting</PackageId>
+    <Description>RTOS-agnostic host adapter contracts (IHostAdapter, IWorkspaceService, IHardwareLoader, IConfigExporter, IFirmwareGenerator) for CSConfig CLI and WPF.</Description>
+    <PathMap>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..'))=/csconfig</PathMap>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Config/CSConfig.Config.csproj" />
+    <ProjectReference Include="../Hardware/CSConfig.Hardware.csproj" />
+    <ProjectReference Include="../Codegen/CSConfig.Codegen.csproj" />
+    <EmbeddedResource Include="../Config/Examples/Sum/CSConfig.cs" LogicalName="CSConfig.AuthoringExample.cs" />
+  </ItemGroup>
+</Project>

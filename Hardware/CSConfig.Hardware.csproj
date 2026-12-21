@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <OutputType>Library</OutputType>
+    <IsPackable>true</IsPackable>
+    <PackageId>CSConfig.Hardware</PackageId>
+    <Description>RTOS-agnostic strongly-typed C# executable device tree, board/SoC/peripheral hardware model, and FDT binary encoder/decoder.</Description>
+    <PathMap>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..'))=/csconfig</PathMap>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Config/CSConfig.Config.csproj" />
+  </ItemGroup>
+</Project>

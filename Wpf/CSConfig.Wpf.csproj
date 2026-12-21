@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>CSConfig.Wpf</AssemblyName>
+    <RootNamespace>CSConfig.Wpf</RootNamespace>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <DefaultItemExcludes>$(DefaultItemExcludes);Tests/**</DefaultItemExcludes>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <PathMap>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..'))=/csconfig</PathMap>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System.CommandLine" HintPath="$(MSBuildToolsPath)/System.CommandLine.dll" />
+    <None Update="README.md;FileAssociation.ps1" CopyToPublishDirectory="PreserveNewest" />
+    <ProjectReference Include="../Config/CSConfig.Config.csproj" />
+    <ProjectReference Include="../Hardware/CSConfig.Hardware.csproj" />
+    <ProjectReference Include="../Codegen/CSConfig.Codegen.csproj" />
+    <ProjectReference Include="../Hosting/CSConfig.Hosting.csproj" />
+  </ItemGroup>
+</Project>

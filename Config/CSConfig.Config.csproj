@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>CSConfig.Config</AssemblyName>
+    <OutputType>Library</OutputType>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>true</IsPackable>
+    <PackageId>CSConfig.Config</PackageId>
+    <Description>RTOS-agnostic C# reactive configuration engine, authoring DSL, and Roslyn sidecar compiler.</Description>
+    <PathMap>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..'))=/csconfig</PathMap>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="Microsoft.CodeAnalysis;Microsoft.CodeAnalysis.CSharp" HintPath="$(MSBuildToolsPath)/Roslyn/bincore/%(Identity).dll" />
+    <Compile Include="../AuthorCompiler/BranchBinder.cs" Link="AuthorCompiler/BranchBinder.cs" />
+    <Compile Remove="Examples/**;Tests/**" />
+  </ItemGroup>
+</Project>

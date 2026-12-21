@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <PathMap>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..'))=/csconfig</PathMap>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="Microsoft.CodeAnalysis;Microsoft.CodeAnalysis.CSharp" HintPath="$(MSBuildToolsPath)/Roslyn/bincore/%(Identity).dll" />
+    <EmbeddedResource Include="../Config/Menu.cs;../Config/Authoring.cs;../Config/Symbol.cs;../Config/Modules.cs;../Config/RuleValue.cs;../Config/SidecarModel.cs;../Config/Item.cs;../Config/SessionScope.cs;../Config/HostedMenu.cs;../Config/ItemState.cs;../Config/MenuGraph.cs;../Config/MenuSession.cs;../Config/RuleCells.cs" LogicalName="api/%(Filename).cs" />
+  </ItemGroup>
+</Project>
