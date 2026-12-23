@@ -188,15 +188,17 @@ internal static class Program
                     foreach (var warning in warnings)
                         Console.Error.WriteLine("Warning: " + warning);
 
+                    ILoadedHardware? hardware = null;
                     if (session.HasHardware)
                     {
-                        var hardware = host.Hardware.LoadFromWorkspace(session)
+                        hardware = host.Hardware.LoadFromWorkspace(session)
                             ?? throw new InvalidOperationException("Firmware artifact sync requires a workspace with a C# hardware description.");
 
                         host.FirmwareGenerator.Generate(new FirmwareGenerationRequest(
                             session, model, hardware, dtbOut));
                     }
                     WorkspacePublication.PublishHeaderOutputs(host, session, model);
+                    WorkspacePublication.PublishElfMetadata(host, session, model, hardware);
 
                     string digest = host.FirmwareGenerator.ComputeInputsDigest(session);
                     ArtifactStaging.WriteIfChanged(stampFile, digest + "\n");
@@ -568,6 +570,8 @@ internal static class Program
             WorkspacePublication.TryInvalidate(() => host.FirmwareGenerator.Invalidate(session));
         if (invalidateHeaders)
             WorkspacePublication.InvalidateHeaderOutputs(session);
+        if (invalidateHardware || invalidateHeaders)
+            WorkspacePublication.InvalidateElfMetadata(session);
         if (!string.IsNullOrWhiteSpace(stampFile))
             WorkspacePublication.TryDeleteFile(stampFile);
         if (!string.IsNullOrWhiteSpace(dtbOut))

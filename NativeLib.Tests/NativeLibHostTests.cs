@@ -131,6 +131,7 @@ public sealed class NativeLibHostTests
             Assert.True(File.Exists(cmakePath));
             Assert.True(File.Exists(stampPath));
             Assert.False(File.Exists(nuttxCompatPath), "nuttx/config.h must not be emitted when no kernel module is referenced.");
+            Assert.False(File.Exists(IcsElfMetadata.GetStagingFilePath(wsDir)), "NativeLib static libraries must not emit elf-metadata.staging.json.");
 
             string header = File.ReadAllText(headerPath);
             Assert.Contains("#define CONFIG_ICS_ARCH_CORTEX_M4 1", header);

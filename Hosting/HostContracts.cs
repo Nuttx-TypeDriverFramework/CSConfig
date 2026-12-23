@@ -115,6 +115,16 @@ public interface IFirmwareGenerator
     IDtbCompilePolicy? CreateDtbCompilePolicy() => null;
 }
 
+public sealed record ElfMetadataRequest(
+    IWorkspaceSession Workspace,
+    ConvertedConfig Model,
+    ILoadedHardware? Hardware = null);
+
+public interface IElfMetadataProvider
+{
+    IcsElfMetadata? BuildMetadata(ElfMetadataRequest request);
+}
+
 public interface ISourceOriginMapper : ISourceOriginResolver
 {
     bool MatchesSource(string logicalSource, Func<string, string?> resolvePath);
