@@ -280,7 +280,7 @@ public sealed partial class NativeLibWorkspace : IWorkspaceSession
         if (previous?.Selection?.Project is { } prevProj)
         {
             bool differentProject =
-                !string.Equals(prevProj.Name, normalized.Project.Name, StringComparison.Ordinal) ||
+                !string.Equals(prevProj.Name, normalized.Project.Name, StringComparison.OrdinalIgnoreCase) ||
                 !SamePath(prevProj.ProjectDir, normalized.Project.ProjectDir);
 
             if (differentProject)
