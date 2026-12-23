@@ -140,12 +140,12 @@ public sealed class NativeLibHostTests
             Assert.Contains("#define CONFIG_ICS_OPT_O2 1", header);
             Assert.Contains("#define CONFIG_ICS_DEBUG_SYMBOLS 1", header);
             Assert.Contains("#define CONFIG_ICS_C_STD_11 1", header);
-            Assert.Contains("#undef CONFIG_ICS_LIB_INHERIT_BOARD_ABI", header);
+            Assert.DoesNotContain("ICS_LIB_INHERIT_BOARD_ABI", header);
 
             string dotConfig = File.ReadAllText(dotConfigPath);
             Assert.Contains("CONFIG_ICS_ARCH_CORTEX_M4=y", dotConfig);
             Assert.Contains("CONFIG_ICS_OPT_O2=y", dotConfig);
-            Assert.Contains("# CONFIG_ICS_LIB_INHERIT_BOARD_ABI is not set", dotConfig);
+            Assert.DoesNotContain("ICS_LIB_INHERIT_BOARD_ABI", dotConfig);
 
             string cmake = File.ReadAllText(cmakePath);
             Assert.Contains("set(ICS_CSCONFIG_CPU_FLAGS \"-mcpu=cortex-m4\" \"-mthumb\" \"-mfpu=fpv4-sp-d16\" \"-mfloat-abi=hard\")", cmake);
@@ -331,49 +331,164 @@ public sealed class NativeLibHostTests
             var sync = RunCli("--host", hostDll, "sync-build", "--workspace", wsDir, "--stamp", stampPath);
             Assert.True(sync.ExitCode == 0, $"sync-build failed:\nSTDOUT:\n{sync.StdOut}\nSTDERR:\n{sync.StdErr}");
 
-            // Verify header includes both built-in, module, and project symbols, and NOT kernel symbols
+            // Verify default.csconfig created for a board-bound project has empty values
+            string defaultConfigText = File.ReadAllText(defaultConfig);
+            using (var doc = JsonDocument.Parse(defaultConfigText))
+            {
+                Assert.True(doc.RootElement.TryGetProperty("values", out var valuesElem));
+                Assert.Equal(JsonValueKind.Object, valuesElem.ValueKind);
+                Assert.Empty(valuesElem.EnumerateObject());
+            }
+
+            // Verify board-bound workspace rejects edits to removed ICS_LIB_INHERIT_BOARD_ABI and omitted ICS_ARCH_* symbols
+            string badAbiEdit = Path.Combine(tempDir.FullName, "bad-abi-edit.json");
+            File.WriteAllText(badAbiEdit, """{"ICS_LIB_INHERIT_BOARD_ABI": false}""");
+            var rejectToggle = RunCli("--host", hostDll, "save-user", "--workspace", wsDir, "--output", defaultConfig, "--edits", badAbiEdit);
+            Assert.NotEqual(0, rejectToggle.ExitCode);
+
+            string badArchEdit = Path.Combine(tempDir.FullName, "bad-arch-edit.json");
+            File.WriteAllText(badArchEdit, """{"ICS_ARCH_CORTEX_M33": true}""");
+            var rejectArch = RunCli("--host", hostDll, "save-user", "--workspace", wsDir, "--output", defaultConfig, "--edits", badArchEdit);
+            Assert.NotEqual(0, rejectArch.ExitCode);
+
+            // Verify header includes compiler, module, and project symbols, and NOT board-ABI toggle, arch, or kernel symbols
             string header = File.ReadAllText(Path.Combine(wsDir, "include", "ics_lib_config.h"));
-            Assert.Contains("#define CONFIG_ICS_LIB_INHERIT_BOARD_ABI 1", header);
+            Assert.Contains("#define CONFIG_ICS_OPT_OG 1", header);
+            Assert.Contains("#define CONFIG_ICS_C_STD_11 1", header);
             Assert.Contains("#define CONFIG_ACME_DSP_FFT 1", header);
             Assert.Contains("#define CONFIG_ACME_DSP_FFT_SIZE 256", header);
             Assert.Contains("#define CONFIG_SENSORLIB_SAMPLE_RATE_HZ 1000", header);
+            Assert.DoesNotContain("ICS_LIB_INHERIT_BOARD_ABI", header);
+            Assert.DoesNotContain("CONFIG_ICS_ARCH_", header);
+            Assert.DoesNotContain("CONFIG_ICS_FPU_", header);
+            Assert.DoesNotContain("CONFIG_ICS_FLOAT_ABI_", header);
             Assert.DoesNotContain("CONFIG_KERNEL_ONLY_OPT", header);
-            Assert.DoesNotContain("CONFIG_ICS_ARCH_CORTEX_M4", header);
+
+            string dotConfig = File.ReadAllText(Path.Combine(wsDir, ".config"));
+            Assert.DoesNotContain("ICS_LIB_INHERIT_BOARD_ABI", dotConfig);
+            Assert.DoesNotContain("CONFIG_ICS_ARCH_", dotConfig);
 
             // Verify NuttX compatibility header was emitted
             string nuttxCompatPath = Path.Combine(wsDir, "include", "nuttx", "config.h");
             Assert.True(File.Exists(nuttxCompatPath));
             Assert.Equal("#pragma once\n#include <ics_lib_config.h>\n", File.ReadAllText(nuttxCompatPath));
 
-            // Verify csconfig.cmake inherits M7 board flags, defines, and all include dirs
+            // Verify csconfig.cmake unconditionally emits M7 board flags, defines, compiler defaults, and all include dirs
             string cmake = File.ReadAllText(Path.Combine(wsDir, "csconfig.cmake"));
             Assert.Contains("set(ICS_CSCONFIG_CPU_FLAGS \"-mcpu=cortex-m7\" \"-mthumb\" \"-mfpu=fpv5-d16\" \"-mfloat-abi=hard\")", cmake);
+            Assert.Contains("set(ICS_CSCONFIG_COMPILE_OPTIONS \"-mcpu=cortex-m7\" \"-mthumb\" \"-mfpu=fpv5-d16\" \"-mfloat-abi=hard\" \"-Og\"", cmake);
             Assert.Contains("set(ICS_CSCONFIG_COMPILE_DEFINITIONS \"STM32H7\" \"STM32H743xx\")", cmake);
+            Assert.Contains("set(ICS_CSCONFIG_C_STANDARD \"11\")", cmake);
             Assert.Contains(Path.Combine(wsDir, "include").Replace('\\', '/'), cmake);
             Assert.Contains(boardIncDir.Replace('\\', '/'), cmake);
             Assert.Contains(halIncDir.Replace('\\', '/'), cmake);
             Assert.Contains(kernelIncDir.Replace('\\', '/'), cmake);
 
-            // Verify disabling ICS_LIB_INHERIT_BOARD_ABI switches to manual CPU/FPU/ABI flags
-            string editsPath = Path.Combine(tempDir.FullName, "override-cpu.json");
+            // Verify compiler/C-standard/extra-define/module edits merge cleanly alongside board cpuFlags & defines
+            string editsPath = Path.Combine(tempDir.FullName, "compiler-edits.json");
             File.WriteAllText(editsPath, """
                 {
-                  "ICS_LIB_INHERIT_BOARD_ABI": false,
-                  "ICS_ARCH_CORTEX_M33": true,
-                  "ICS_FLOAT_ABI_SOFTFP": true,
+                  "ICS_OPT_O2": true,
+                  "ICS_C_STD_17": true,
+                  "ICS_EXTRA_DEFINES": "SENSOR_FAST=1;-DSTM32H7",
                   "ACME_DSP_FFT_SIZE": 512
                 }
                 """);
             Assert.Equal(0, RunCli("--host", hostDll, "save-user", "--workspace", wsDir, "--output", defaultConfig, "--edits", editsPath).ExitCode);
             Assert.Equal(0, RunCli("--host", hostDll, "sync-build", "--workspace", wsDir, "--stamp", stampPath).ExitCode);
 
-            string overriddenCmake = File.ReadAllText(Path.Combine(wsDir, "csconfig.cmake"));
-            Assert.Contains("set(ICS_CSCONFIG_CPU_FLAGS \"-mcpu=cortex-m33\" \"-mthumb\" \"-mfpu=fpv5-sp-d16\" \"-mfloat-abi=softfp\")", overriddenCmake);
-            Assert.Contains("set(ICS_CSCONFIG_COMPILE_DEFINITIONS)", overriddenCmake);
+            string updatedCmake = File.ReadAllText(Path.Combine(wsDir, "csconfig.cmake"));
+            Assert.Contains("set(ICS_CSCONFIG_CPU_FLAGS \"-mcpu=cortex-m7\" \"-mthumb\" \"-mfpu=fpv5-d16\" \"-mfloat-abi=hard\")", updatedCmake);
+            Assert.Contains("set(ICS_CSCONFIG_COMPILE_OPTIONS \"-mcpu=cortex-m7\" \"-mthumb\" \"-mfpu=fpv5-d16\" \"-mfloat-abi=hard\" \"-O2\"", updatedCmake);
+            Assert.Contains("set(ICS_CSCONFIG_COMPILE_DEFINITIONS \"STM32H7\" \"STM32H743xx\" \"SENSOR_FAST=1\")", updatedCmake);
+            Assert.Contains("set(ICS_CSCONFIG_C_STANDARD \"17\")", updatedCmake);
 
-            string overriddenHeader = File.ReadAllText(Path.Combine(wsDir, "include", "ics_lib_config.h"));
-            Assert.Contains("#define CONFIG_ACME_DSP_FFT_SIZE 512", overriddenHeader);
-            Assert.Contains("#define CONFIG_ICS_ARCH_CORTEX_M33 1", overriddenHeader);
+            string updatedHeader = File.ReadAllText(Path.Combine(wsDir, "include", "ics_lib_config.h"));
+            Assert.Contains("#define CONFIG_ACME_DSP_FFT_SIZE 512", updatedHeader);
+            Assert.Contains("#define CONFIG_ICS_OPT_O2 1", updatedHeader);
+            Assert.Contains("#define CONFIG_ICS_C_STD_17 1", updatedHeader);
+            Assert.DoesNotContain("ICS_LIB_INHERIT_BOARD_ABI", updatedHeader);
+            Assert.DoesNotContain("CONFIG_ICS_ARCH_", updatedHeader);
+        }
+        finally
+        {
+            tempDir.Delete(recursive: true);
+        }
+    }
+
+    [Fact]
+    public void BoardBound_Catalog_OmitsTargetArchMenuAndBoardAbiToggle()
+    {
+        var tempDir = Directory.CreateTempSubdirectory("csconfig-nativelib-board-menu-");
+        try
+        {
+            string projectDir = Path.Combine(tempDir.FullName, "BoardOnlyLib");
+            string wsDir = Path.Combine(tempDir.FullName, "build");
+            string boardDir = Path.Combine(tempDir.FullName, "runtimes", "stm32h743-aot-base");
+            Directory.CreateDirectory(projectDir);
+            Directory.CreateDirectory(boardDir);
+
+            File.WriteAllText(Path.Combine(boardDir, "runtime-board.icsboard"), """
+                {
+                  "schemaVersion": 1,
+                  "id": "ICS.stm32h743-aot-base.Runtime",
+                  "version": "1.0.0",
+                  "displayName": "ICS stm32h743-aot-base",
+                  "board": "stm32h743-aot-base",
+                  "arch": {
+                    "targetArch": "arm",
+                    "cpuFlags": ["-mcpu=cortex-m7", "-mthumb", "-mfpu=fpv5-d16", "-mfloat-abi=hard"],
+                    "defines": ["STM32H7", "STM32H743xx"]
+                  }
+                }
+                """);
+
+            string defaultConfig = Path.Combine(projectDir, "default.csconfig");
+            File.WriteAllText(defaultConfig, """
+                {
+                  "kind": "product",
+                  "values": {}
+                }
+                """);
+
+            string inputsPath = Path.Combine(tempDir.FullName, "csconfig-inputs.json");
+            File.WriteAllText(inputsPath, JsonSerializer.Serialize(new
+            {
+                schemaVersion = 1,
+                hostKind = "nativelib",
+                project = new
+                {
+                    name = "BoardOnlyLib",
+                    projectDir,
+                    defaultConfig,
+                    boardSupportPackage = boardDir
+                },
+                modules = Array.Empty<object>()
+            }));
+
+            var workspace = NativeLibWorkspace.ConfigureSelected(wsDir, inputsPath);
+            var model = workspace.LoadModel(out var loadWarnings);
+            Assert.Empty(loadWarnings);
+
+            Assert.DoesNotContain(model.Roots, node => node.Prompt == "Target Architecture & ABI");
+            Assert.Contains(model.Roots, node => node.Prompt == "Compiler & Build Options");
+            Assert.False(model.TryGetSymbolState("ICS_LIB_INHERIT_BOARD_ABI", out _, out _, out _));
+            Assert.False(model.TryGetSymbolState("ICS_ARCH_CPU", out _, out _, out _));
+            Assert.False(model.TryGetSymbolState("ICS_ARCH_CORTEX_M4", out _, out _, out _));
+            Assert.False(model.TryGetSymbolState("ICS_ARCH_FPU_ENABLE", out _, out _, out _));
+            Assert.False(model.TryGetSymbolState("ICS_ARCH_CUSTOM", out _, out _, out _));
+            Assert.True(model.TryGetSymbolState("ICS_OPT_OG", out string optVal, out bool optEmitted, out _));
+            Assert.True(optEmitted);
+            Assert.Equal("y", optVal);
+
+            NativeLibConfigExporter.Instance.Export(model, new ConfigExportOptions(
+                HeaderPath: workspace.HeaderFile,
+                ResolvedConfigPath: workspace.ResolvedConfigFile));
+
+            string cmake = File.ReadAllText(Path.Combine(wsDir, "csconfig.cmake"));
+            Assert.Contains("set(ICS_CSCONFIG_CPU_FLAGS \"-mcpu=cortex-m7\" \"-mthumb\" \"-mfpu=fpv5-d16\" \"-mfloat-abi=hard\")", cmake);
+            Assert.Contains("set(ICS_CSCONFIG_COMPILE_DEFINITIONS \"STM32H7\" \"STM32H743xx\")", cmake);
+            Assert.Contains("set(ICS_CSCONFIG_C_STANDARD \"11\")", cmake);
         }
         finally
         {
@@ -511,19 +626,22 @@ public sealed class NativeLibHostTests
             Assert.DoesNotContain("-mfpu=", cmake);
             Assert.DoesNotContain("-mfloat-abi=", cmake);
 
-            // Inheriting board ABI without runtime-board.icsboard must be rejected
-            File.WriteAllText(m0EditsPath(tempDir.FullName), """{"ICS_LIB_INHERIT_BOARD_ABI": true}""");
-            var badInherit = RunCli("--host", hostDll, "save-user", "--workspace", wsDir, "--output", defaultConfig, "--edits", m0EditsPath(tempDir.FullName));
-            Assert.NotEqual(0, badInherit.ExitCode);
-            Assert.Contains("runtime-board.icsboard", badInherit.StdErr);
+            // Verify bare-metal workspace exposes Target Architecture & ABI (ICS_ARCH_*) cleanly without ICS_LIB_INHERIT_BOARD_ABI
+            var workspace = NativeLibWorkspace.Open(wsDir);
+            var loadedModel = workspace.LoadModel(out var loadWarnings);
+            Assert.Empty(loadWarnings);
+            Assert.Contains(loadedModel.Roots, node => node.Prompt == "Target Architecture & ABI");
+            Assert.Contains(loadedModel.Roots, node => node.Prompt == "Compiler & Build Options");
+            Assert.True(loadedModel.TryGetSymbolState("ICS_ARCH_CORTEX_M0PLUS", out string m0Val, out bool m0Emitted, out _));
+            Assert.True(m0Emitted);
+            Assert.Equal("y", m0Val);
+            Assert.False(loadedModel.TryGetSymbolState("ICS_LIB_INHERIT_BOARD_ABI", out _, out _, out _));
         }
         finally
         {
             tempDir.Delete(recursive: true);
         }
     }
-
-    private static string m0EditsPath(string dir) => Path.Combine(dir, "bad-inherit.json");
 
     [Fact]
     public void CliCommands_ExportHeader_SaveBaseline_ExportStandalone_AndHostById_Work()

@@ -399,8 +399,7 @@ public sealed partial class NativeLibWorkspace : IWorkspaceSession
         var boardManifest = LoadBoardManifest();
         ConfigModule[] sidecars = preloadedModules ?? LoadWorkspaceSidecarModules();
         var rootModule = NativeLibConfigCatalog.CreateRootModule(
-            hasRuntimeBoardManifest: boardManifest != null,
-            boardDisplayName: boardManifest?.DisplayName);
+            hasRuntimeBoardManifest: boardManifest != null);
 
         var allModules = new List<ConfigModule>(sidecars.Length + 1) { rootModule };
         allModules.AddRange(sidecars);
@@ -430,8 +429,7 @@ public sealed partial class NativeLibWorkspace : IWorkspaceSession
         var boardManifest = LoadBoardManifest();
         ConfigModule[] sidecars = LoadWorkspaceSidecarModules();
         var rootModule = NativeLibConfigCatalog.CreateRootModule(
-            hasRuntimeBoardManifest: boardManifest != null,
-            boardDisplayName: boardManifest?.DisplayName);
+            hasRuntimeBoardManifest: boardManifest != null);
 
         var allModules = new List<ConfigModule>(sidecars.Length + 1) { rootModule };
         allModules.AddRange(sidecars);

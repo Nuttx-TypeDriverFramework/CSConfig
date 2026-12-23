@@ -48,29 +48,15 @@ internal static class NativeLibConfigCatalog
         C99
     }
 
-    public static ConfigModule CreateRootModule(bool hasRuntimeBoardManifest, string? boardDisplayName = null)
+    public static ConfigModule CreateRootModule(bool hasRuntimeBoardManifest)
     {
-        string inheritHelp = hasRuntimeBoardManifest
-            ? $"Inherit CPU/FPU/ABI flags and preprocessor defines directly from the bound runtime-board.icsboard ({boardDisplayName ?? "board runtime"})."
-            : "Inherit CPU/FPU/ABI flags from a bound runtime-board.icsboard. No boardSupportPackage with runtime-board.icsboard is currently bound.";
-
         return new ConfigModule(RootSource, root =>
         {
             root.Title("ICS C Static Library Configuration");
 
-            root.Menu("Target Architecture & ABI", archMenu =>
+            if (!hasRuntimeBoardManifest)
             {
-                var inheritBoardAbi = archMenu.Config(
-                        "ICS_LIB_INHERIT_BOARD_ABI",
-                        "Inherit CPU/FPU/ABI flags from bound runtime-board.icsboard",
-                        hasRuntimeBoardManifest)
-                    .Help(inheritHelp);
-
-                archMenu.Require(
-                    () => !inheritBoardAbi.Value || hasRuntimeBoardManifest,
-                    "ICS_LIB_INHERIT_BOARD_ABI requires a bound boardSupportPackage containing runtime-board.icsboard.");
-
-                AuthorBranches.If(archMenu, () => !inheritBoardAbi.Value, () =>
+                root.Menu("Target Architecture & ABI", archMenu =>
                 {
                     var cpu = archMenu.Choice<CpuCore>("ICS_ARCH_CPU", choice =>
                     {
@@ -129,7 +115,7 @@ internal static class NativeLibConfigCatalog
                             .Help("Space- or semicolon-separated architecture flags passed directly to the compiler.");
                     });
                 });
-            });
+            }
 
             root.Menu("Compiler & Build Options", buildMenu =>
             {
@@ -180,7 +166,7 @@ internal static class NativeLibConfigCatalog
         ConvertedConfig model,
         RuntimeBoardManifest? boardManifest)
     {
-        if (IsYes(model, "ICS_LIB_INHERIT_BOARD_ABI") && boardManifest != null)
+        if (boardManifest != null)
             return boardManifest.CpuFlags;
 
         if (IsYes(model, "ICS_ARCH_CUSTOM"))
@@ -282,7 +268,7 @@ internal static class NativeLibConfigCatalog
                 result.Add(normalized);
         }
 
-        if (IsYes(model, "ICS_LIB_INHERIT_BOARD_ABI") && boardManifest != null)
+        if (boardManifest != null)
         {
             foreach (string def in boardManifest.Defines)
                 AddDefine(def);
