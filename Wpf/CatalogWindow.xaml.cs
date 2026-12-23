@@ -204,8 +204,7 @@ public partial class CatalogWindow : Window
                 ReportLoadError("未找到可用的宿主插件。请通过 --host 或环境变量 CSCONFIG_HOST_PLUGIN 指定宿主插件。");
                 return;
             }
-            string defaultUserFile = Path.Combine(wsDir, host.Metadata.DefaultUserConfigFileName);
-            await LoadConfig(null, buildDirectory: wsDir, userFile: File.Exists(defaultUserFile) ? defaultUserFile : null);
+            await LoadConfig(null, buildDirectory: wsDir);
         }
         else if (targetFile != null)
         {
@@ -304,7 +303,8 @@ public partial class CatalogWindow : Window
                 {
                     using var _ = wsHost.Workspace.LockPublication(buildDirectory);
                     nextWorkspace = wsHost.Workspace.Open(buildDirectory);
-                    return nextWorkspace.LoadModel(out warnings, userFile, loadDefaultUserFile: false);
+                    string? effectiveUserFile = userFile ?? (!newDocument && File.Exists(nextWorkspace.UserConfigFile) ? nextWorkspace.UserConfigFile : null);
+                    return nextWorkspace.LoadModel(out warnings, effectiveUserFile, loadDefaultUserFile: false);
                 }
 
                 nextWorkspace = wsHost.Workspace.OpenForUserFile(userFile!);
