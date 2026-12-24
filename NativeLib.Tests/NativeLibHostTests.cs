@@ -210,26 +210,30 @@ public sealed class NativeLibHostTests
             Directory.CreateDirectory(halIncDir);
             Directory.CreateDirectory(kernelIncDir);
 
-            // Board manifest (Cortex-M7)
-            File.WriteAllText(Path.Combine(boardDir, "runtime-board.icsboard"), """
+            // Board manifest (Cortex-M7, unified module.icsmod format)
+            File.WriteAllText(Path.Combine(boardDir, "module.icsmod"), """
                 {
-                  "schemaVersion": 1,
-                  "id": "ICS.stm32h743-aot-base.Runtime",
+                  "id": "ICS.Board.stm32h743-aot-base",
+                  "kind": "runtime-board",
                   "version": "1.0.0",
                   "displayName": "ICS stm32h743-aot-base",
-                  "board": "stm32h743-aot-base",
-                  "arch": {
-                    "targetArch": "arm",
-                    "cpuFlags": [
-                      "-mcpu=cortex-m7",
-                      "-mthumb",
-                      "-mfpu=fpv5-d16",
-                      "-mfloat-abi=hard"
-                    ],
-                    "defines": [
-                      "STM32H7",
-                      "STM32H743xx"
-                    ]
+                  "description": "Prebuilt NuttX + .NET 10 NativeAOT runtime board package for STM32H743XIH6.",
+                  "runtimeBoard": {
+                    "board": "stm32h743-aot-base",
+                    "runtimeAbi": "net10-ics-1",
+                    "arch": {
+                      "targetArch": "arm",
+                      "cpuFlags": [
+                        "-mcpu=cortex-m7",
+                        "-mthumb",
+                        "-mfpu=fpv5-d16",
+                        "-mfloat-abi=hard"
+                      ],
+                      "defines": [
+                        "STM32H7",
+                        "STM32H743xx"
+                      ]
+                    }
                   }
                 }
                 """);
@@ -429,17 +433,21 @@ public sealed class NativeLibHostTests
             Directory.CreateDirectory(projectDir);
             Directory.CreateDirectory(boardDir);
 
-            File.WriteAllText(Path.Combine(boardDir, "runtime-board.icsboard"), """
+            File.WriteAllText(Path.Combine(boardDir, "module.icsmod"), """
                 {
-                  "schemaVersion": 1,
-                  "id": "ICS.stm32h743-aot-base.Runtime",
+                  "id": "ICS.Board.stm32h743-aot-base",
+                  "kind": "runtime-board",
                   "version": "1.0.0",
                   "displayName": "ICS stm32h743-aot-base",
-                  "board": "stm32h743-aot-base",
-                  "arch": {
-                    "targetArch": "arm",
-                    "cpuFlags": ["-mcpu=cortex-m7", "-mthumb", "-mfpu=fpv5-d16", "-mfloat-abi=hard"],
-                    "defines": ["STM32H7", "STM32H743xx"]
+                  "description": "Prebuilt NuttX + .NET 10 NativeAOT runtime board package for STM32H743XIH6.",
+                  "runtimeBoard": {
+                    "board": "stm32h743-aot-base",
+                    "runtimeAbi": "net10-ics-1",
+                    "arch": {
+                      "targetArch": "arm",
+                      "cpuFlags": ["-mcpu=cortex-m7", "-mthumb", "-mfpu=fpv5-d16", "-mfloat-abi=hard"],
+                      "defines": ["STM32H7", "STM32H743xx"]
+                    }
                   }
                 }
                 """);
@@ -684,6 +692,132 @@ public sealed class NativeLibHostTests
             Assert.True(standalone.ExitCode == 0, $"export-standalone failed:\n{standalone.StdErr}");
             Assert.Contains("#define CONFIG_ICS_OPT_O3 1", File.ReadAllText(standaloneHeader));
             Assert.False(File.Exists(Path.Combine(tempDir.FullName, "csconfig.cmake")), "export-standalone should not emit csconfig.cmake.");
+        }
+        finally
+        {
+            tempDir.Delete(recursive: true);
+        }
+    }
+
+    [Fact]
+    public void RuntimeBoardManifest_RejectsNonRuntimeBoardAndLegacySchemas_AndSupportsCaseInsensitiveKindAndIdFallback()
+    {
+        var tempDir = Directory.CreateTempSubdirectory("csconfig-nativelib-manifest-neg-");
+        try
+        {
+            string projectDir = Path.Combine(tempDir.FullName, "NegLib");
+            Directory.CreateDirectory(projectDir);
+            string defaultConfig = Path.Combine(projectDir, "default.csconfig");
+
+            string WriteInputs(string name, string boardDir)
+            {
+                string inputsPath = Path.Combine(tempDir.FullName, $"inputs-{name}.json");
+                File.WriteAllText(inputsPath, JsonSerializer.Serialize(new
+                {
+                    schemaVersion = 1,
+                    hostKind = "nativelib",
+                    project = new
+                    {
+                        name = "NegLib",
+                        projectDir,
+                        defaultConfig,
+                        boardSupportPackage = boardDir
+                    },
+                    modules = Array.Empty<object>()
+                }));
+                return inputsPath;
+            }
+
+            // 1. Non-runtime-board module.icsmod (e.g. kind: "service") must be rejected cleanly
+            string serviceDir = Path.Combine(tempDir.FullName, "service-mod");
+            Directory.CreateDirectory(serviceDir);
+            File.WriteAllText(Path.Combine(serviceDir, "module.icsmod"), """
+                {
+                  "id": "Acme.Dsp",
+                  "kind": "service",
+                  "version": "1.0.0",
+                  "displayName": "Acme DSP"
+                }
+                """);
+            string serviceInputs = WriteInputs("service", serviceDir);
+            var serviceEx = Assert.Throws<InvalidDataException>(() =>
+                NativeLibWorkspace.ConfigureSelected(Path.Combine(tempDir.FullName, "ws-service"), serviceInputs));
+            Assert.Contains("runtime-board", serviceEx.Message);
+
+            var cliRes = RunCli("--host", ResolveNativeLibDll(), "configure-selected",
+                "--workspace", Path.Combine(tempDir.FullName, "ws-service-cli"),
+                "--inputs", serviceInputs);
+            Assert.NotEqual(0, cliRes.ExitCode);
+            Assert.Contains("runtime-board", cliRes.StdErr);
+
+            // 2. module.icsmod with kind: "runtime-board" but missing runtimeBoard payload (flat legacy fields) must be rejected
+            string flatDir = Path.Combine(tempDir.FullName, "flat-mod");
+            Directory.CreateDirectory(flatDir);
+            File.WriteAllText(Path.Combine(flatDir, "module.icsmod"), """
+                {
+                  "id": "ICS.Board.legacy-flat",
+                  "kind": "runtime-board",
+                  "version": "1.0.0",
+                  "board": "legacy-flat",
+                  "arch": {
+                    "cpuFlags": ["-mcpu=cortex-m7", "-mthumb"],
+                    "defines": ["STM32H7"]
+                  }
+                }
+                """);
+            var flatEx = Assert.Throws<InvalidDataException>(() =>
+                NativeLibWorkspace.ConfigureSelected(Path.Combine(tempDir.FullName, "ws-flat"), WriteInputs("flat", flatDir)));
+            Assert.Contains("runtimeBoard", flatEx.Message);
+
+            // 3. Legacy runtime-board.icsboard without module.icsmod is ignored (Delete First: no fallback)
+            string legacyDir = Path.Combine(tempDir.FullName, "legacy-icsboard");
+            Directory.CreateDirectory(legacyDir);
+            File.WriteAllText(Path.Combine(legacyDir, "runtime-board.icsboard"), """
+                {
+                  "schemaVersion": 1,
+                  "id": "ICS.legacy.Runtime",
+                  "board": "legacy-board",
+                  "arch": {
+                    "cpuFlags": ["-mcpu=cortex-m7", "-mthumb"],
+                    "defines": ["STM32H7"]
+                  }
+                }
+                """);
+            var legacyWs = NativeLibWorkspace.ConfigureSelected(Path.Combine(tempDir.FullName, "ws-legacy"), WriteInputs("legacy", legacyDir));
+            var legacyModel = legacyWs.LoadModel(out _);
+            Assert.Equal("NegLib", legacyWs.Profile);
+            Assert.Contains(legacyModel.Roots, node => node.Prompt == "Target Architecture & ABI");
+
+            // 4. Case-insensitive kind ("RUNTIME-BOARD") and board fallback to top-level id work cleanly
+            string thirdPartyDir = Path.Combine(tempDir.FullName, "third-party-board");
+            Directory.CreateDirectory(thirdPartyDir);
+            File.WriteAllText(Path.Combine(thirdPartyDir, "module.icsmod"), """
+                {
+                  "id": "Acme.Board.custom-m7",
+                  "kind": "RUNTIME-BOARD",
+                  "version": "2.0.0",
+                  "displayName": "Acme Custom M7",
+                  "runtimeBoard": {
+                    "runtimeAbi": "net10-ics-1",
+                    "arch": {
+                      "cpuFlags": ["-mcpu=cortex-m7", "-mthumb", "-mfpu=fpv5-d16", "-mfloat-abi=hard"],
+                      "defines": ["ACME_CUSTOM_M7"]
+                    }
+                  }
+                }
+                """);
+            string thirdPartyWsDir = Path.Combine(tempDir.FullName, "ws-third-party");
+            var thirdPartyWs = NativeLibWorkspace.ConfigureSelected(thirdPartyWsDir, WriteInputs("thirdparty", thirdPartyDir));
+            Assert.Equal("NegLib (Acme.Board.custom-m7)", thirdPartyWs.Profile);
+            var thirdPartyModel = thirdPartyWs.LoadModel(out var warnings);
+            Assert.Empty(warnings);
+            Assert.DoesNotContain(thirdPartyModel.Roots, node => node.Prompt == "Target Architecture & ABI");
+            NativeLibConfigExporter.Instance.Export(thirdPartyModel, new ConfigExportOptions(
+                HeaderPath: thirdPartyWs.HeaderFile,
+                ResolvedConfigPath: thirdPartyWs.ResolvedConfigFile));
+            string thirdPartyCmake = File.ReadAllText(Path.Combine(thirdPartyWsDir, "csconfig.cmake"));
+            Assert.Contains("set(ICS_CSCONFIG_CPU_FLAGS \"-mcpu=cortex-m7\" \"-mthumb\" \"-mfpu=fpv5-d16\" \"-mfloat-abi=hard\")", thirdPartyCmake);
+            Assert.Contains("set(ICS_CSCONFIG_COMPILE_DEFINITIONS \"ACME_CUSTOM_M7\")", thirdPartyCmake);
         }
         finally
         {

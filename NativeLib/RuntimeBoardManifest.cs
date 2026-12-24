@@ -9,7 +9,14 @@ internal sealed record RuntimeBoardManifest(
     IReadOnlyList<string> CpuFlags,
     IReadOnlyList<string> Defines)
 {
-    public const string FileName = "runtime-board.icsboard";
+    public const string FileName = "module.icsmod";
+    public const string ExpectedKind = "runtime-board";
+
+    private static readonly JsonDocumentOptions ManifestJsonOptions = new()
+    {
+        AllowTrailingCommas = true,
+        CommentHandling = JsonCommentHandling.Skip
+    };
 
     public static string? ResolveManifestPath(string? boardSupportPackage)
     {
@@ -32,21 +39,33 @@ internal sealed record RuntimeBoardManifest(
     public static RuntimeBoardManifest Load(string manifestPath)
     {
         string fullPath = Path.GetFullPath(manifestPath);
-        using var doc = JsonDocument.Parse(File.ReadAllBytes(fullPath));
+        using var doc = JsonDocument.Parse(File.ReadAllBytes(fullPath), ManifestJsonOptions);
         var root = doc.RootElement;
         if (root.ValueKind != JsonValueKind.Object)
             throw new InvalidDataException($"Invalid runtime board manifest (expected JSON object): {fullPath}");
 
-        string boardName = TryReadString(root, "board")
-            ?? TryReadString(root, "id")
-            ?? Path.GetFileName(Path.GetDirectoryName(fullPath) ?? "")
-            ?? "board";
-        string displayName = TryReadString(root, "displayName") ?? boardName;
+        string? kind = TryReadNonEmptyString(root, "kind");
+        if (!string.Equals(kind, ExpectedKind, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidDataException(
+                $"Invalid runtime board manifest (expected kind '{ExpectedKind}', got '{kind ?? "<missing>"}'): {fullPath}");
+
+        if (!TryGetPropertyIgnoreCase(root, "runtimeBoard", out var runtimeBoard) ||
+            runtimeBoard.ValueKind != JsonValueKind.Object)
+        {
+            throw new InvalidDataException(
+                $"Invalid runtime board manifest (missing 'runtimeBoard' object): {fullPath}");
+        }
+
+        string? dirName = Path.GetFileName(Path.GetDirectoryName(fullPath));
+        string boardName = TryReadNonEmptyString(runtimeBoard, "board")
+            ?? TryReadNonEmptyString(root, "id")
+            ?? (!string.IsNullOrEmpty(dirName) ? dirName : "board");
+        string displayName = TryReadNonEmptyString(root, "displayName") ?? boardName;
 
         var cpuFlags = new List<string>();
         var defines = new List<string>();
 
-        if (TryGetPropertyIgnoreCase(root, "arch", out var arch) && arch.ValueKind == JsonValueKind.Object)
+        if (TryGetPropertyIgnoreCase(runtimeBoard, "arch", out var arch) && arch.ValueKind == JsonValueKind.Object)
         {
             if (TryGetPropertyIgnoreCase(arch, "cpuFlags", out var flagsElem) && flagsElem.ValueKind == JsonValueKind.Array)
             {
@@ -96,8 +115,11 @@ internal sealed record RuntimeBoardManifest(
         return false;
     }
 
-    private static string? TryReadString(JsonElement obj, string name) =>
-        TryGetPropertyIgnoreCase(obj, name, out var prop) && prop.ValueKind == JsonValueKind.String
-            ? prop.GetString()
-            : null;
+    private static string? TryReadNonEmptyString(JsonElement obj, string name)
+    {
+        if (!TryGetPropertyIgnoreCase(obj, name, out var prop) || prop.ValueKind != JsonValueKind.String)
+            return null;
+        string? value = prop.GetString()?.Trim();
+        return string.IsNullOrEmpty(value) ? null : value;
+    }
 }
