@@ -8,6 +8,17 @@ namespace CSConfig.Wpf;
 
 public sealed class ConfigFields : StackPanel
 {
+    private static readonly SolidColorBrush SurfaceBrush = CreateFrozenBrush(0xF6, 0xF8, 0xFA);
+    private static readonly SolidColorBrush LabelBrush = CreateFrozenBrush(0x59, 0x63, 0x6E);
+    private static readonly SolidColorBrush ReadoutBrush = CreateFrozenBrush(0x00, 0x5A, 0x9E);
+
+    private static SolidColorBrush CreateFrozenBrush(byte r, byte g, byte b)
+    {
+        var brush = new SolidColorBrush(Color.FromRgb(r, g, b));
+        brush.Freeze();
+        return brush;
+    }
+
     private sealed class Row(ConfigNode node, FieldKind kind, StackPanel panel, TextBlock readout, Control editor)
     {
         internal readonly ConfigNode Node = node;
@@ -15,7 +26,13 @@ public sealed class ConfigFields : StackPanel
         internal readonly StackPanel Panel = panel;
         internal readonly TextBlock Readout = readout;
         internal readonly Control Editor = editor;
-        internal readonly TextBlock Error = new() { Foreground = Brushes.Firebrick, TextWrapping = TextWrapping.Wrap };
+        internal readonly TextBlock Error = new()
+        {
+            Foreground = Brushes.Firebrick,
+            FontSize = 12,
+            Margin = new Thickness(12, 0, 12, 10),
+            TextWrapping = TextWrapping.Wrap
+        };
         internal bool Invalid => Error.Text.Length != 0;
     }
 
@@ -26,7 +43,7 @@ public sealed class ConfigFields : StackPanel
     public string? ValidationMessage => row is { Invalid: true } && session?.Find(row.Node.SessionKey) is { IsVisible: true, IsReadOnly: false } ? row.Error.Text : null;
     public bool Valid => ValidationMessage is null;
 
-    public void Bind(ConfigNode? selected, Func<ConfigNode,string,string?> change, Action changed, MenuSession? session)
+    public void Bind(ConfigNode? selected, Func<ConfigNode, string, string?> change, Action changed, MenuSession? session)
     {
         this.session = session;
         var field = selected == null ? null : session?.Find(selected.SessionKey);
@@ -36,19 +53,32 @@ public sealed class ConfigFields : StackPanel
         if (selected == null || field == null || selected.Kind is "menu" or "comment") return;
         var node = selected;
         rendering = true;
-        var panel = new StackPanel { Margin = new Thickness(0, 4, 0, 8), Background = new SolidColorBrush(Color.FromRgb(0xF6, 0xFA, 0xF8)) };
-        panel.Children.Add(new TextBlock { Text = "配置值",
-            FontSize = 12.5, Foreground = new SolidColorBrush(Color.FromRgb(0x48, 0x66, 0x5E)),
-            Margin = new Thickness(12, 10, 12, 6), TextWrapping = TextWrapping.Wrap });
+        var panel = new StackPanel { Margin = new Thickness(0, 6, 0, 10), Background = SurfaceBrush };
+        panel.Children.Add(new TextBlock
+        {
+            Text = "配置值",
+            FontSize = 12,
+            FontWeight = FontWeights.SemiBold,
+            Foreground = LabelBrush,
+            Margin = new Thickness(12, 10, 12, 6),
+            TextWrapping = TextWrapping.Wrap
+        });
         Control editor;
         if (field.Kind is FieldKind.Choice or FieldKind.Boolean or FieldKind.Tristate)
-            editor = new ComboBox { MinWidth = 160, HorizontalAlignment = HorizontalAlignment.Left, Padding = new Thickness(8, 5, 8, 5), Margin = new Thickness(12, 0, 12, 10) };
-        else editor = new TextBox { Padding = new Thickness(8, 6, 8, 6), MinWidth = 240, Margin = new Thickness(12, 0, 12, 10) };
+            editor = new ComboBox { MinWidth = 180, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(12, 0, 12, 10) };
+        else
+            editor = new TextBox { MinWidth = 240, Margin = new Thickness(12, 0, 12, 10) };
         AutomationProperties.SetAutomationId(editor, "editor-" + (node.Name ?? node.Prompt));
         AutomationProperties.SetName(editor, node.Prompt);
         panel.Children.Add(editor);
-        var readout = new TextBlock { FontSize = 16, FontFamily = new FontFamily("Consolas, Segoe UI, Microsoft YaHei UI"),
-            Foreground = new SolidColorBrush(Color.FromRgb(0x16, 0x53, 0x45)), Margin = new Thickness(12, 0, 12, 10) };
+        var readout = new TextBlock
+        {
+            FontSize = 15,
+            FontWeight = FontWeights.SemiBold,
+            FontFamily = new FontFamily("Consolas, Segoe UI Variable Text, Segoe UI, Microsoft YaHei UI"),
+            Foreground = ReadoutBrush,
+            Margin = new Thickness(12, 0, 12, 10)
+        };
         AutomationProperties.SetAutomationId(readout, "value-" + node.Name);
         panel.Children.Add(readout);
         var bound = new Row(node, field.Kind, panel, readout, editor);
@@ -78,7 +108,8 @@ public sealed class ConfigFields : StackPanel
                 editingText = true;
                 try { update(node, input.Text); }
                 finally { editingText = false; }
-                input.BorderBrush = bound.Invalid ? Brushes.Firebrick : SystemColors.ControlDarkBrush;
+                if (bound.Invalid) input.BorderBrush = Brushes.Firebrick;
+                else input.ClearValue(Control.BorderBrushProperty);
             };
         row = bound;
         Children.Add(panel);

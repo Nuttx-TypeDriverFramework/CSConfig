@@ -74,6 +74,14 @@ public partial class CatalogWindow : Window
     private string? lastExport;
     private string? selectionPath;
     private const string ChoicesFilter = "CSConfig 配置文件 (*.csconfig)|*.csconfig";
+    private static readonly SolidColorBrush StatusNormalBrush = CreateFrozenBrush(0x59, 0x63, 0x6E);
+
+    private static SolidColorBrush CreateFrozenBrush(byte r, byte g, byte b)
+    {
+        var brush = new SolidColorBrush(Color.FromRgb(r, g, b));
+        brush.Freeze();
+        return brush;
+    }
     private bool modified;
     private bool loading;
     private bool replacingTree;
@@ -523,7 +531,7 @@ public partial class CatalogWindow : Window
                 ? host.Workspace.FormatMissingProjectMessage(project, issue)
                 : $"{issue}\n所需内核 {project.Kernel}，应用 {project.Apps}，板配置 {project.Board}")
             : "此配置文件未记录项目身份。请在原注册项目中重新生成带身份的配置文件。";
-        Status.Foreground = Brushes.DarkSlateGray;
+        Status.Foreground = StatusNormalBrush;
         string boardLabel = product.Project?.Board.ToString() ?? "未绑定项目";
         Status.Text = $"只读配置    ·    {boardLabel}    ·    {path}";
         SnapshotSearch.Clear();
@@ -1480,7 +1488,7 @@ public partial class CatalogWindow : Window
         {
             using var publication = workspace.LockPublication();
             workspace.SaveBaseline(config, dialog.FileName);
-            Status.Foreground = Brushes.DarkSlateGray;
+            Status.Foreground = StatusNormalBrush;
             Status.Text = $"已保存板级默认基线  {dialog.FileName}";
         }
         catch (Exception ex) { MessageBox.Show(this, ex.Message, "保存基线失败", MessageBoxButton.OK, MessageBoxImage.Error); }
@@ -1532,7 +1540,7 @@ public partial class CatalogWindow : Window
 
     private void UpdateStatus()
     {
-        Status.Foreground = Brushes.DarkSlateGray;
+        Status.Foreground = StatusNormalBrush;
         Status.Text = workspace != null ? $"板配置  {workspace.Profile}" : example ? "C# 计算示例" : $"基线  {baseline ?? "C# 配置默认值"}";
         if (selectionPath != null) Status.Text += $"    ·    选择文件  {selectionPath}";
         else if (workspace != null) Status.Text += "    ·    新建配置（尚未命名）";

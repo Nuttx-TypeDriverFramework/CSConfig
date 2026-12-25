@@ -1,9 +1,9 @@
 <Window x:Class="CSConfig.Wpf.CatalogWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:CSConfig.Wpf"
         Title="CSConfig 配置编辑器" Width="1240" Height="820" MinWidth="860" MinHeight="560"
-        WindowStartupLocation="CenterScreen" FontFamily="Segoe UI, Microsoft YaHei UI" FontSize="13.5" FontWeight="Normal"
+        WindowStartupLocation="CenterScreen" FontFamily="Segoe UI Variable Text, Segoe UI, Microsoft YaHei UI" FontSize="12.5" FontWeight="Normal"
         UseLayoutRounding="True" SnapsToDevicePixels="True" TextOptions.TextFormattingMode="Display"
-        Background="#F1F5F3" Foreground="#17302E" ContentRendered="OnReady" Closing="OnClosing">
+        Background="#F3F5F8" Foreground="#1F2328" ContentRendered="OnReady" Closing="OnClosing">
     <Window.InputBindings>
         <KeyBinding Key="S" Modifiers="Control+Shift" Command="ApplicationCommands.SaveAs"/>
     </Window.InputBindings>
@@ -13,6 +13,34 @@
         <CommandBinding Command="ApplicationCommands.SaveAs" Executed="SaveChoices" CanExecute="CanSaveWorkspaceAs"/>
     </Window.CommandBindings>
     <Window.Resources>
+        <!-- ===================================================================== -->
+        <!-- VS 2026 Fluent Cool-Neutral + #0078D4 Accent Blue Design Tokens       -->
+        <!-- ===================================================================== -->
+        <SolidColorBrush x:Key="FluentCanvasBrush" Color="#F3F5F8"/>
+        <SolidColorBrush x:Key="FluentSurfaceBrush" Color="#FFFFFF"/>
+        <SolidColorBrush x:Key="FluentSubtleSurfaceBrush" Color="#F6F8FA"/>
+        <SolidColorBrush x:Key="FluentAltRowBrush" Color="#FAFBFD"/>
+        <SolidColorBrush x:Key="FluentHoverSurfaceBrush" Color="#EEF2F7"/>
+        <SolidColorBrush x:Key="FluentBorderBrush" Color="#DDE3EA"/>
+        <SolidColorBrush x:Key="FluentDividerBrush" Color="#E6ECF2"/>
+
+        <SolidColorBrush x:Key="FluentTextPrimaryBrush" Color="#1F2328"/>
+        <SolidColorBrush x:Key="FluentTextSecondaryBrush" Color="#59636E"/>
+        <SolidColorBrush x:Key="FluentTextHintBrush" Color="#7A8490"/>
+
+        <SolidColorBrush x:Key="FluentAccentBrush" Color="#0078D4"/>
+        <SolidColorBrush x:Key="FluentAccentHoverBrush" Color="#106EBE"/>
+        <SolidColorBrush x:Key="FluentAccentPressedBrush" Color="#005A9E"/>
+        <SolidColorBrush x:Key="FluentAccentBorderBrush" Color="#006CBE"/>
+        <SolidColorBrush x:Key="FluentAccentSubtleBrush" Color="#140078D4"/>
+        <SolidColorBrush x:Key="FluentAccentSelectionBrush" Color="#1F0078D4"/>
+        <SolidColorBrush x:Key="FluentAccentGridSelectionBrush" Color="#180078D4"/>
+        <SolidColorBrush x:Key="FluentAccentChipBorderBrush" Color="#380078D4"/>
+        <SolidColorBrush x:Key="FluentErrorBrush" Color="#C42B1C"/>
+
+        <!-- ===================================================================== -->
+        <!-- Catalog Tree Row DataTemplate                                         -->
+        <!-- ===================================================================== -->
         <DataTemplate DataType="{x:Type local:CatalogRow}">
             <Grid Margin="{Binding IndentMargin}">
                 <Grid x:Name="NormalRow">
@@ -20,9 +48,9 @@
                         <ColumnDefinition Width="20"/>
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
-                    <Button x:Name="ExpanderButton" Grid.Column="0" Width="20" Height="20" Padding="0" Margin="0"
+                    <Button x:Name="ExpanderButton" Grid.Column="0" Width="20" Height="20" MinHeight="0" Padding="0" Margin="0"
                             Focusable="False" Visibility="{Binding ExpanderVisibility}" Content="{Binding Glyph}"
-                            FontSize="11.5" Foreground="#48665E" Background="Transparent" BorderThickness="0"
+                            FontSize="11" Foreground="{StaticResource FluentTextSecondaryBrush}" Background="Transparent" BorderThickness="0"
                             Click="ExpanderClick">
                         <Button.Template>
                             <ControlTemplate TargetType="Button">
@@ -31,7 +59,8 @@
                                 </Border>
                                 <ControlTemplate.Triggers>
                                     <Trigger Property="IsMouseOver" Value="True">
-                                        <Setter TargetName="BtnBorder" Property="Background" Value="#D6E6DF"/>
+                                        <Setter TargetName="BtnBorder" Property="Background" Value="{StaticResource FluentHoverSurfaceBrush}"/>
+                                        <Setter Property="Foreground" Value="{StaticResource FluentAccentBrush}"/>
                                     </Trigger>
                                 </ControlTemplate.Triggers>
                             </ControlTemplate>
@@ -47,10 +76,10 @@
                         <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="*" MinWidth="24"/>
                     </Grid.ColumnDefinitions>
-                    <Border Grid.Column="0" Width="12" Height="1.5" Background="#86A79E" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                    <TextBlock Grid.Column="1" Text="{Binding Title}" Foreground="#3F645C" FontSize="12"
+                    <Border Grid.Column="0" Width="10" Height="1.5" Background="{StaticResource FluentTextHintBrush}" VerticalAlignment="Center" Margin="0,0,6,0" CornerRadius="0.75"/>
+                    <TextBlock Grid.Column="1" Text="{Binding Title}" Foreground="{StaticResource FluentTextSecondaryBrush}" FontSize="11.5" FontWeight="SemiBold"
                                TextWrapping="NoWrap"/>
-                    <Border Grid.Column="2" Height="1" Background="#D2E1DA" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                    <Border Grid.Column="2" Height="1" Background="{StaticResource FluentDividerBrush}" VerticalAlignment="Center" Margin="8,0,0,0"/>
                 </Grid>
             </Grid>
             <DataTemplate.Triggers>
@@ -61,14 +90,17 @@
             </DataTemplate.Triggers>
         </DataTemplate>
 
-        <!-- Default Modern Secondary Button -->
+        <!-- ===================================================================== -->
+        <!-- Fluent Buttons (Implicit Secondary / Primary / Header / Chip)         -->
+        <!-- ===================================================================== -->
         <Style TargetType="Button">
-            <Setter Property="Padding" Value="13,6"/>
-            <Setter Property="Margin" Value="4,0"/>
-            <Setter Property="Background" Value="#FFFFFF"/>
-            <Setter Property="Foreground" Value="#1B3A36"/>
-            <Setter Property="BorderBrush" Value="#C3D4CD"/>
+            <Setter Property="Background" Value="{StaticResource FluentSurfaceBrush}"/>
+            <Setter Property="Foreground" Value="{StaticResource FluentTextPrimaryBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource FluentBorderBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="12,4"/>
+            <Setter Property="MinHeight" Value="28"/>
+            <Setter Property="Margin" Value="4,0"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
                 <Setter.Value>
@@ -76,19 +108,20 @@
                         <Border x:Name="Bd" Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="6" Padding="{TemplateBinding Padding}">
+                                CornerRadius="4" Padding="{TemplateBinding Padding}">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#EAF3EF"/>
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="#8EB3A5"/>
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource FluentHoverSurfaceBrush}"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource FluentAccentBrush}"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#DCE9E3"/>
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource FluentAccentSubtleBrush}"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource FluentAccentBrush}"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
-                                <Setter Property="Opacity" Value="0.46"/>
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.45"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -96,27 +129,504 @@
             </Setter>
         </Style>
 
-        <!-- Primary Accent Button -->
         <Style x:Key="PrimaryButtonStyle" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-            <Setter Property="Background" Value="#1E6F5C"/>
+            <Setter Property="Background" Value="{StaticResource FluentAccentBrush}"/>
             <Setter Property="Foreground" Value="#FFFFFF"/>
-            <Setter Property="BorderBrush" Value="#195E4E"/>
+            <Setter Property="BorderBrush" Value="{StaticResource FluentAccentBorderBrush}"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="14,5"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
                         <Border x:Name="Bd" Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="6" Padding="{TemplateBinding Padding}">
+                                CornerRadius="4" Padding="{TemplateBinding Padding}">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#24826C"/>
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource FluentAccentHoverBrush}"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#185B4B"/>
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource FluentAccentPressedBrush}"/>
                             </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.45"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="HeaderButtonStyle" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Padding" Value="12,4"/>
+            <Setter Property="MinHeight" Value="28"/>
+        </Style>
+
+        <Style x:Key="HeaderSaveButtonStyle" TargetType="Button" BasedOn="{StaticResource PrimaryButtonStyle}">
+            <Setter Property="Padding" Value="14,4"/>
+            <Setter Property="MinHeight" Value="28"/>
+        </Style>
+
+        <Style x:Key="ChipButtonStyle" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Padding" Value="9,2"/>
+            <Setter Property="MinHeight" Value="23"/>
+            <Setter Property="FontSize" Value="11.5"/>
+            <Setter Property="FontWeight" Value="Medium"/>
+            <Setter Property="Background" Value="{StaticResource FluentAccentSubtleBrush}"/>
+            <Setter Property="Foreground" Value="{StaticResource FluentAccentBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource FluentAccentChipBorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="11" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource FluentAccentSelectionBrush}"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource FluentAccentBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource FluentAccentBrush}"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource FluentAccentBrush}"/>
+                                <Setter Property="Foreground" Value="#FFFFFF"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.45"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ===================================================================== -->
+        <!-- Fluent Top Bar Menu & Dropdown Items                                  -->
+        <!-- ===================================================================== -->
+        <Style x:Key="FluentSubMenuItemStyle" TargetType="MenuItem">
+            <Setter Property="Foreground" Value="{StaticResource FluentTextPrimaryBrush}"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Padding" Value="12,6"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="MenuItem">
+                        <Border x:Name="ItemBd" Background="{TemplateBinding Background}" CornerRadius="3" Margin="3,1" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter ContentSource="Header" RecognizesAccessKey="True" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsHighlighted" Value="True">
+                                <Setter TargetName="ItemBd" Property="Background" Value="{StaticResource FluentHoverSurfaceBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="ItemBd" Property="Opacity" Value="0.45"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="FluentTopMenuItemStyle" TargetType="MenuItem">
+            <Setter Property="Background" Value="{StaticResource FluentSurfaceBrush}"/>
+            <Setter Property="Foreground" Value="{StaticResource FluentTextPrimaryBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource FluentBorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="11,4"/>
+            <Setter Property="MinHeight" Value="28"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="MenuItem">
+                        <Grid>
+                            <Border x:Name="TopBd"
+                                    Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    CornerRadius="4"
+                                    Padding="{TemplateBinding Padding}">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <ContentPresenter ContentSource="Header" RecognizesAccessKey="True" VerticalAlignment="Center"/>
+                                    <Path x:Name="MenuChevron"
+                                          Width="8" Height="5" Margin="7,1,0,0" Stretch="Uniform"
+                                          VerticalAlignment="Center"
+                                          Stroke="{StaticResource FluentTextSecondaryBrush}"
+                                          StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                          Data="M 1,1 L 4.5,4.5 L 8,1"/>
+                                </StackPanel>
+                            </Border>
+                            <Popup x:Name="PART_Popup"
+                                   Placement="Bottom"
+                                   PlacementTarget="{Binding ElementName=TopBd}"
+                                   IsOpen="{TemplateBinding IsSubmenuOpen}"
+                                   AllowsTransparency="True"
+                                   Focusable="False"
+                                   PopupAnimation="Fade">
+                                <Border Background="{StaticResource FluentSurfaceBrush}"
+                                        BorderBrush="{StaticResource FluentBorderBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="5"
+                                        Margin="0,3,0,0"
+                                        Padding="0,3"
+                                        MinWidth="132">
+                                    <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle"/>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="TopBd" Property="Background" Value="{StaticResource FluentHoverSurfaceBrush}"/>
+                                <Setter TargetName="TopBd" Property="BorderBrush" Value="{StaticResource FluentAccentBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsSubmenuOpen" Value="True">
+                                <Setter TargetName="TopBd" Property="Background" Value="{StaticResource FluentAccentSubtleBrush}"/>
+                                <Setter TargetName="TopBd" Property="BorderBrush" Value="{StaticResource FluentAccentBrush}"/>
+                                <Setter TargetName="MenuChevron" Property="Stroke" Value="{StaticResource FluentAccentBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ===================================================================== -->
+        <!-- Fluent TextBox (Implicit for Inputs & Search + Borderless/Code)       -->
+        <!-- ===================================================================== -->
+        <Style TargetType="TextBox">
+            <Setter Property="Background" Value="{StaticResource FluentSurfaceBrush}"/>
+            <Setter Property="Foreground" Value="{StaticResource FluentTextPrimaryBrush}"/>
+            <Setter Property="CaretBrush" Value="{StaticResource FluentTextPrimaryBrush}"/>
+            <Setter Property="SelectionBrush" Value="{StaticResource FluentAccentBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource FluentBorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="8,4"/>
+            <Setter Property="MinHeight" Value="28"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="4">
+                            <Grid>
+                                <ScrollViewer x:Name="PART_ContentHost"
+                                              Focusable="False"
+                                              HorizontalScrollBarVisibility="{TemplateBinding ScrollViewer.HorizontalScrollBarVisibility}"
+                                              VerticalScrollBarVisibility="{TemplateBinding ScrollViewer.VerticalScrollBarVisibility}"
+                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                                <Border x:Name="FocusBar"
+                                        Height="2"
+                                        VerticalAlignment="Bottom"
+                                        CornerRadius="0,0,3,3"
+                                        Background="Transparent"
+                                        IsHitTestVisible="False"/>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="AcceptsReturn" Value="True">
+                                <Setter TargetName="PART_ContentHost" Property="VerticalAlignment" Value="Stretch"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource FluentAccentBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource FluentAccentBrush}"/>
+                                <Setter TargetName="FocusBar" Property="Background" Value="{StaticResource FluentAccentBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsReadOnly" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource FluentSubtleSurfaceBrush}"/>
+                                <Setter TargetName="FocusBar" Property="Background" Value="Transparent"/>
+                            </Trigger>
+                            <Trigger Property="BorderBrush" Value="{x:Static Brushes.Firebrick}">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource FluentErrorBrush}"/>
+                                <Setter TargetName="FocusBar" Property="Background" Value="{StaticResource FluentErrorBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SearchBoxStyle" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+            <Setter Property="Padding" Value="9,5"/>
+            <Setter Property="MinHeight" Value="30"/>
+        </Style>
+
+        <Style x:Key="BorderlessReadOnlyTextBoxStyle" TargetType="TextBox">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{StaticResource FluentTextPrimaryBrush}"/>
+            <Setter Property="SelectionBrush" Value="{StaticResource FluentAccentBrush}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="MinHeight" Value="0"/>
+            <Setter Property="VerticalContentAlignment" Value="Top"/>
+            <Setter Property="IsReadOnly" Value="True"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border Background="{TemplateBinding Background}">
+                            <ScrollViewer x:Name="PART_ContentHost"
+                                          Focusable="False"
+                                          HorizontalScrollBarVisibility="{TemplateBinding ScrollViewer.HorizontalScrollBarVisibility}"
+                                          VerticalScrollBarVisibility="{TemplateBinding ScrollViewer.VerticalScrollBarVisibility}"
+                                          VerticalAlignment="Stretch"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="CodeViewerTextBoxStyle" TargetType="TextBox" BasedOn="{StaticResource BorderlessReadOnlyTextBoxStyle}">
+            <Setter Property="Background" Value="{StaticResource FluentSubtleSurfaceBrush}"/>
+            <Setter Property="Foreground" Value="{StaticResource FluentTextPrimaryBrush}"/>
+            <Setter Property="FontFamily" Value="Consolas"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Padding" Value="10,8"/>
+        </Style>
+
+        <!-- ===================================================================== -->
+        <!-- Fluent ComboBox (Implicit for Grouping & ConfigFields Editors)        -->
+        <!-- ===================================================================== -->
+        <ControlTemplate x:Key="FluentComboBoxToggleButtonTemplate" TargetType="ToggleButton">
+            <Border x:Name="ToggleBd" Background="Transparent" CornerRadius="4">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="26"/>
+                    </Grid.ColumnDefinitions>
+                    <Path x:Name="Chevron"
+                          Grid.Column="1"
+                          Width="9" Height="6"
+                          Stretch="Uniform"
+                          HorizontalAlignment="Center"
+                          VerticalAlignment="Center"
+                          Stroke="{StaticResource FluentTextSecondaryBrush}"
+                          StrokeThickness="1.4"
+                          StrokeStartLineCap="Round"
+                          StrokeEndLineCap="Round"
+                          StrokeLineJoin="Round"
+                          Data="M 1,1 L 5,5 L 9,1"/>
+                </Grid>
+            </Border>
+            <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter TargetName="Chevron" Property="Stroke" Value="{StaticResource FluentTextPrimaryBrush}"/>
+                </Trigger>
+                <Trigger Property="IsChecked" Value="True">
+                    <Setter TargetName="Chevron" Property="Stroke" Value="{StaticResource FluentAccentBrush}"/>
+                </Trigger>
+            </ControlTemplate.Triggers>
+        </ControlTemplate>
+
+        <Style TargetType="ComboBox">
+            <Setter Property="Background" Value="{StaticResource FluentSurfaceBrush}"/>
+            <Setter Property="Foreground" Value="{StaticResource FluentTextPrimaryBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource FluentBorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="8,4,4,4"/>
+            <Setter Property="MinHeight" Value="28"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Auto"/>
+            <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto"/>
+            <Setter Property="ScrollViewer.CanContentScroll" Value="True"/>
+            <Setter Property="ItemContainerStyle">
+                <Setter.Value>
+                    <Style TargetType="ComboBoxItem">
+                        <Setter Property="Padding" Value="10,6"/>
+                        <Setter Property="Foreground" Value="{StaticResource FluentTextPrimaryBrush}"/>
+                        <Setter Property="Background" Value="Transparent"/>
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="ComboBoxItem">
+                                    <Border x:Name="ItemBd"
+                                            Background="{TemplateBinding Background}"
+                                            CornerRadius="3"
+                                            Margin="3,1"
+                                            Padding="{TemplateBinding Padding}">
+                                        <ContentPresenter VerticalAlignment="Center"/>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsHighlighted" Value="True">
+                                            <Setter TargetName="ItemBd" Property="Background" Value="{StaticResource FluentHoverSurfaceBrush}"/>
+                                        </Trigger>
+                                        <Trigger Property="IsSelected" Value="True">
+                                            <Setter TargetName="ItemBd" Property="Background" Value="{StaticResource FluentAccentBrush}"/>
+                                            <Setter Property="Foreground" Value="#FFFFFF"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBox">
+                        <Grid>
+                            <Border x:Name="OuterBd"
+                                    Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    CornerRadius="4">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="26"/>
+                                    </Grid.ColumnDefinitions>
+                                    <ToggleButton x:Name="DropDownToggle"
+                                                  Grid.ColumnSpan="2"
+                                                  Focusable="False"
+                                                  ClickMode="Press"
+                                                  IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
+                                                  Template="{StaticResource FluentComboBoxToggleButtonTemplate}"/>
+                                    <ContentPresenter x:Name="ContentSite"
+                                                      Grid.Column="0"
+                                                      IsHitTestVisible="False"
+                                                      Content="{TemplateBinding SelectionBoxItem}"
+                                                      ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                                      ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}"
+                                                      Margin="{TemplateBinding Padding}"
+                                                      VerticalAlignment="Center"
+                                                      HorizontalAlignment="Left"/>
+                                </Grid>
+                            </Border>
+
+                            <Popup x:Name="PART_Popup"
+                                   Placement="Bottom"
+                                   PlacementTarget="{Binding ElementName=OuterBd}"
+                                   IsOpen="{TemplateBinding IsDropDownOpen}"
+                                   AllowsTransparency="True"
+                                   Focusable="False"
+                                   PopupAnimation="Fade">
+                                <Border x:Name="DropDownBorder"
+                                        MinWidth="{Binding ActualWidth, ElementName=OuterBd}"
+                                        MaxHeight="{TemplateBinding MaxDropDownHeight}"
+                                        Margin="0,3,0,0"
+                                        Padding="0,3"
+                                        CornerRadius="5"
+                                        Background="{StaticResource FluentSurfaceBrush}"
+                                        BorderBrush="{StaticResource FluentBorderBrush}"
+                                        BorderThickness="1">
+                                    <ScrollViewer Margin="0"
+                                                  SnapsToDevicePixels="True"
+                                                  HorizontalScrollBarVisibility="Auto"
+                                                  VerticalScrollBarVisibility="Auto">
+                                        <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/>
+                                    </ScrollViewer>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="OuterBd" Property="BorderBrush" Value="{StaticResource FluentAccentBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                                <Setter TargetName="OuterBd" Property="BorderBrush" Value="{StaticResource FluentAccentBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsDropDownOpen" Value="True">
+                                <Setter TargetName="OuterBd" Property="BorderBrush" Value="{StaticResource FluentAccentBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="OuterBd" Property="Opacity" Value="0.5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ===================================================================== -->
+        <!-- Fluent CheckBox (Implicit for ShowHidden)                             -->
+        <!-- ===================================================================== -->
+        <Style TargetType="CheckBox">
+            <Setter Property="Foreground" Value="{StaticResource FluentTextPrimaryBrush}"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <Grid VerticalAlignment="Center" Background="Transparent">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Border x:Name="CheckBoxBd"
+                                    Grid.Column="0"
+                                    Width="16" Height="16"
+                                    CornerRadius="3"
+                                    BorderThickness="1.2"
+                                    BorderBrush="{StaticResource FluentBorderBrush}"
+                                    Background="{StaticResource FluentSurfaceBrush}"
+                                    VerticalAlignment="Center">
+                                <Grid>
+                                    <Path x:Name="CheckMark"
+                                          Visibility="Collapsed"
+                                          Stroke="#FFFFFF"
+                                          StrokeThickness="1.8"
+                                          StrokeStartLineCap="Round"
+                                          StrokeEndLineCap="Round"
+                                          StrokeLineJoin="Round"
+                                          HorizontalAlignment="Center"
+                                          VerticalAlignment="Center"
+                                          Data="M 1,4.5 L 4,7.5 L 9.5,1.5"/>
+                                    <Rectangle x:Name="IndeterminateMark"
+                                               Visibility="Collapsed"
+                                               Width="8" Height="2"
+                                               RadiusX="1" RadiusY="1"
+                                               Fill="#FFFFFF"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center"/>
+                                </Grid>
+                            </Border>
+                            <ContentPresenter x:Name="CheckContent"
+                                              Grid.Column="1"
+                                              Margin="8,0,0,0"
+                                              VerticalAlignment="Center"
+                                              RecognizesAccessKey="True"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="HasContent" Value="False">
+                                <Setter TargetName="CheckContent" Property="Margin" Value="0"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="CheckBoxBd" Property="Background" Value="{StaticResource FluentAccentBrush}"/>
+                                <Setter TargetName="CheckBoxBd" Property="BorderBrush" Value="{StaticResource FluentAccentBrush}"/>
+                                <Setter TargetName="CheckMark" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="{x:Null}">
+                                <Setter TargetName="CheckBoxBd" Property="Background" Value="{StaticResource FluentAccentBrush}"/>
+                                <Setter TargetName="CheckBoxBd" Property="BorderBrush" Value="{StaticResource FluentAccentBrush}"/>
+                                <Setter TargetName="IndeterminateMark" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                            <MultiTrigger>
+                                <MultiTrigger.Conditions>
+                                    <Condition Property="IsMouseOver" Value="True"/>
+                                    <Condition Property="IsChecked" Value="False"/>
+                                </MultiTrigger.Conditions>
+                                <Setter TargetName="CheckBoxBd" Property="BorderBrush" Value="{StaticResource FluentAccentBrush}"/>
+                                <Setter TargetName="CheckBoxBd" Property="Background" Value="{StaticResource FluentAccentSubtleBrush}"/>
+                            </MultiTrigger>
+                            <MultiTrigger>
+                                <MultiTrigger.Conditions>
+                                    <Condition Property="IsMouseOver" Value="True"/>
+                                    <Condition Property="IsChecked" Value="True"/>
+                                </MultiTrigger.Conditions>
+                                <Setter TargetName="CheckBoxBd" Property="Background" Value="{StaticResource FluentAccentHoverBrush}"/>
+                                <Setter TargetName="CheckBoxBd" Property="BorderBrush" Value="{StaticResource FluentAccentHoverBrush}"/>
+                            </MultiTrigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter Property="Opacity" Value="0.45"/>
                             </Trigger>
@@ -126,30 +636,26 @@
             </Setter>
         </Style>
 
-        <!-- Top Dark-Header Toolbar Button -->
-        <Style x:Key="HeaderButtonStyle" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-            <Setter Property="Background" Value="#214848"/>
-            <Setter Property="Foreground" Value="#EFF7F5"/>
-            <Setter Property="BorderBrush" Value="#376464"/>
-            <Setter Property="Padding" Value="13,5"/>
+        <!-- ===================================================================== -->
+        <!-- Fluent Slim ScrollBar (Implicit Vertical & Horizontal)                -->
+        <!-- ===================================================================== -->
+        <Style x:Key="FluentScrollBarThumbStyle" TargetType="Thumb">
+            <Setter Property="OverridesDefaultStyle" Value="True"/>
+            <Setter Property="IsTabStop" Value="False"/>
             <Setter Property="Template">
                 <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="Bd" Background="{TemplateBinding Background}"
-                                BorderBrush="{TemplateBinding BorderBrush}"
-                                BorderThickness="1" CornerRadius="6" Padding="{TemplateBinding Padding}">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
+                    <ControlTemplate TargetType="Thumb">
+                        <Border x:Name="ThumbBd"
+                                CornerRadius="3.5"
+                                Margin="2"
+                                Background="{StaticResource FluentTextHintBrush}"
+                                Opacity="0.38"/>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#2C5B5B"/>
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="#548B8B"/>
+                                <Setter TargetName="ThumbBd" Property="Opacity" Value="0.65"/>
                             </Trigger>
-                            <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#193939"/>
-                            </Trigger>
-                            <Trigger Property="IsEnabled" Value="False">
-                                <Setter Property="Opacity" Value="0.42"/>
+                            <Trigger Property="IsDragging" Value="True">
+                                <Setter TargetName="ThumbBd" Property="Opacity" Value="0.88"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -157,45 +663,144 @@
             </Setter>
         </Style>
 
-        <!-- Header Save Accent Button -->
-        <Style x:Key="HeaderSaveButtonStyle" TargetType="Button" BasedOn="{StaticResource HeaderButtonStyle}">
-            <Setter Property="Background" Value="#23826B"/>
-            <Setter Property="BorderBrush" Value="#2E9D82"/>
-        </Style>
-
-        <!-- Compact Pill Button for Inline Copy / Jump Actions -->
-        <Style x:Key="ChipButtonStyle" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-            <Setter Property="Padding" Value="9,3"/>
-            <Setter Property="FontSize" Value="12"/>
-            <Setter Property="Background" Value="#EEF5F2"/>
-            <Setter Property="Foreground" Value="#235347"/>
-            <Setter Property="BorderBrush" Value="#C6D9D0"/>
-        </Style>
-
-        <!-- Clean Search / Filter TextBox -->
-        <Style x:Key="SearchBoxStyle" TargetType="TextBox">
-            <Setter Property="Padding" Value="9,6"/>
-            <Setter Property="Background" Value="#FAFCFB"/>
-            <Setter Property="Foreground" Value="#17302E"/>
-            <Setter Property="BorderBrush" Value="#C4D5CE"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Style x:Key="FluentScrollBarPageButtonStyle" TargetType="RepeatButton">
+            <Setter Property="OverridesDefaultStyle" Value="True"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="IsTabStop" Value="False"/>
             <Setter Property="Template">
                 <Setter.Value>
-                    <ControlTemplate TargetType="TextBox">
-                        <Border x:Name="Bd" Background="{TemplateBinding Background}"
-                                BorderBrush="{TemplateBinding BorderBrush}"
-                                BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="6">
-                            <ScrollViewer x:Name="PART_ContentHost" Margin="1"/>
-                        </Border>
+                    <ControlTemplate TargetType="RepeatButton">
+                        <Rectangle Fill="Transparent"/>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style TargetType="ScrollBar">
+            <Setter Property="OverridesDefaultStyle" Value="True"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Width" Value="10"/>
+            <Setter Property="MinWidth" Value="10"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ScrollBar">
+                        <Grid Background="Transparent" SnapsToDevicePixels="True">
+                            <Track x:Name="PART_Track" IsDirectionReversed="True">
+                                <Track.DecreaseRepeatButton>
+                                    <RepeatButton Command="ScrollBar.PageUpCommand" Style="{StaticResource FluentScrollBarPageButtonStyle}"/>
+                                </Track.DecreaseRepeatButton>
+                                <Track.Thumb>
+                                    <Thumb Style="{StaticResource FluentScrollBarThumbStyle}"/>
+                                </Track.Thumb>
+                                <Track.IncreaseRepeatButton>
+                                    <RepeatButton Command="ScrollBar.PageDownCommand" Style="{StaticResource FluentScrollBarPageButtonStyle}"/>
+                                </Track.IncreaseRepeatButton>
+                            </Track>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="Orientation" Value="Horizontal">
+                    <Setter Property="Width" Value="Auto"/>
+                    <Setter Property="MinWidth" Value="0"/>
+                    <Setter Property="Height" Value="10"/>
+                    <Setter Property="MinHeight" Value="10"/>
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="ScrollBar">
+                                <Grid Background="Transparent" SnapsToDevicePixels="True">
+                                    <Track x:Name="PART_Track" IsDirectionReversed="False">
+                                        <Track.DecreaseRepeatButton>
+                                            <RepeatButton Command="ScrollBar.PageLeftCommand" Style="{StaticResource FluentScrollBarPageButtonStyle}"/>
+                                        </Track.DecreaseRepeatButton>
+                                        <Track.Thumb>
+                                            <Thumb Style="{StaticResource FluentScrollBarThumbStyle}"/>
+                                        </Track.Thumb>
+                                        <Track.IncreaseRepeatButton>
+                                            <RepeatButton Command="ScrollBar.PageRightCommand" Style="{StaticResource FluentScrollBarPageButtonStyle}"/>
+                                        </Track.IncreaseRepeatButton>
+                                    </Track>
+                                </Grid>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- ===================================================================== -->
+        <!-- Fluent Expander (Clean Chevron Header)                                -->
+        <!-- ===================================================================== -->
+        <Style TargetType="Expander">
+            <Setter Property="Foreground" Value="{StaticResource FluentTextPrimaryBrush}"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Expander">
+                        <DockPanel>
+                            <ToggleButton x:Name="HeaderSite"
+                                          DockPanel.Dock="Top"
+                                          IsChecked="{Binding IsExpanded, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
+                                          Cursor="Hand"
+                                          Background="Transparent"
+                                          BorderThickness="0"
+                                          HorizontalContentAlignment="Left"
+                                          Padding="4,4">
+                                <ToggleButton.Template>
+                                    <ControlTemplate TargetType="ToggleButton">
+                                        <Border x:Name="ExpBd" Background="{TemplateBinding Background}" CornerRadius="4" Padding="{TemplateBinding Padding}">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="18"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <Path x:Name="Arrow"
+                                                      Grid.Column="0"
+                                                      Width="6" Height="9"
+                                                      Stretch="Uniform"
+                                                      HorizontalAlignment="Center"
+                                                      VerticalAlignment="Center"
+                                                      Stroke="{StaticResource FluentTextSecondaryBrush}"
+                                                      StrokeThickness="1.5"
+                                                      StrokeStartLineCap="Round"
+                                                      StrokeEndLineCap="Round"
+                                                      StrokeLineJoin="Round"
+                                                      Data="M 1,1 L 5,4.5 L 1,8"
+                                                      RenderTransformOrigin="0.5,0.5">
+                                                    <Path.RenderTransform>
+                                                        <RotateTransform Angle="0"/>
+                                                    </Path.RenderTransform>
+                                                </Path>
+                                                <ContentPresenter Grid.Column="1" VerticalAlignment="Center" Margin="4,0,0,0" RecognizesAccessKey="True"/>
+                                            </Grid>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="ExpBd" Property="Background" Value="{StaticResource FluentHoverSurfaceBrush}"/>
+                                                <Setter TargetName="Arrow" Property="Stroke" Value="{StaticResource FluentAccentBrush}"/>
+                                            </Trigger>
+                                            <Trigger Property="IsChecked" Value="True">
+                                                <Setter TargetName="Arrow" Property="RenderTransform">
+                                                    <Setter.Value>
+                                                        <RotateTransform Angle="90"/>
+                                                    </Setter.Value>
+                                                </Setter>
+                                                <Setter TargetName="Arrow" Property="Stroke" Value="{StaticResource FluentAccentBrush}"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </ToggleButton.Template>
+                                <ContentPresenter ContentSource="Header"
+                                                  TextBlock.FontWeight="SemiBold"
+                                                  TextBlock.Foreground="{TemplateBinding Foreground}"/>
+                            </ToggleButton>
+                            <ContentPresenter x:Name="ExpandSite" Visibility="Collapsed" Margin="{TemplateBinding Padding}"/>
+                        </DockPanel>
                         <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="#8DB1A4"/>
-                            </Trigger>
-                            <Trigger Property="IsKeyboardFocused" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#FFFFFF"/>
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="#1E6F5C"/>
+                            <Trigger Property="IsExpanded" Value="True">
+                                <Setter TargetName="ExpandSite" Property="Visibility" Value="Visible"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -203,29 +808,68 @@
             </Setter>
         </Style>
 
-        <!-- Flat Underline TabItem for Top-Level Workspace Tabs -->
+        <!-- ===================================================================== -->
+        <!-- Fluent GridSplitter (Centered Drag Pill)                              -->
+        <!-- ===================================================================== -->
+        <Style TargetType="GridSplitter">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Cursor" Value="SizeWE"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="GridSplitter">
+                        <Border Background="Transparent">
+                            <Border x:Name="DragPill"
+                                    Width="3" Height="36"
+                                    CornerRadius="1.5"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    Background="{StaticResource FluentBorderBrush}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="DragPill" Property="Background" Value="{StaticResource FluentAccentBrush}"/>
+                                <Setter TargetName="DragPill" Property="Height" Value="48"/>
+                            </Trigger>
+                            <Trigger Property="IsDragging" Value="True">
+                                <Setter TargetName="DragPill" Property="Background" Value="{StaticResource FluentAccentPressedBrush}"/>
+                                <Setter TargetName="DragPill" Property="Height" Value="56"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ===================================================================== -->
+        <!-- Fluent Tabs (Top-Level Workspace Tabs & Compact Source Sub-Tabs)      -->
+        <!-- ===================================================================== -->
         <Style x:Key="ModernTabItemStyle" TargetType="TabItem">
-            <Setter Property="Padding" Value="18,10"/>
+            <Setter Property="Padding" Value="16,10"/>
             <Setter Property="Margin" Value="0,0,4,0"/>
-            <Setter Property="FontSize" Value="14"/>
-            <Setter Property="Foreground" Value="#4E6862"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Foreground" Value="{StaticResource FluentTextSecondaryBrush}"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="TabItem">
                         <Border x:Name="TabBd" Background="Transparent" Padding="{TemplateBinding Padding}" Margin="{TemplateBinding Margin}"
-                                BorderThickness="0,0,0,2.5" BorderBrush="Transparent">
+                                BorderThickness="0,0,0,2" BorderBrush="Transparent">
                             <ContentPresenter ContentSource="Header" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="Foreground" Value="#1B433B"/>
-                                <Setter TargetName="TabBd" Property="Background" Value="#E6EFEA"/>
-                            </Trigger>
+                            <MultiTrigger>
+                                <MultiTrigger.Conditions>
+                                    <Condition Property="IsMouseOver" Value="True"/>
+                                    <Condition Property="IsSelected" Value="False"/>
+                                </MultiTrigger.Conditions>
+                                <Setter Property="Foreground" Value="{StaticResource FluentTextPrimaryBrush}"/>
+                                <Setter TargetName="TabBd" Property="Background" Value="{StaticResource FluentHoverSurfaceBrush}"/>
+                            </MultiTrigger>
                             <Trigger Property="IsSelected" Value="True">
-                                <Setter Property="Foreground" Value="#153B34"/>
-                                <Setter TargetName="TabBd" Property="BorderBrush" Value="#1E6F5C"/>
-                                <Setter TargetName="TabBd" Property="Background" Value="Transparent"/>
+                                <Setter Property="Foreground" Value="{StaticResource FluentTextPrimaryBrush}"/>
+                                <Setter Property="FontWeight" Value="SemiBold"/>
+                                <Setter TargetName="TabBd" Property="BorderBrush" Value="{StaticResource FluentAccentBrush}"/>
+                                <Setter TargetName="TabBd" Property="Background" Value="{StaticResource FluentAccentSubtleBrush}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -233,29 +877,57 @@
             </Setter>
         </Style>
 
-        <!-- Clean Modern DataGrid Styling -->
+        <Style x:Key="SubTabItemStyle" TargetType="TabItem" BasedOn="{StaticResource ModernTabItemStyle}">
+            <Setter Property="Padding" Value="12,6"/>
+            <Setter Property="FontSize" Value="12"/>
+        </Style>
+
+        <!-- ===================================================================== -->
+        <!-- Fluent DataGrid (Horizontal Hairlines, #F6F8FA Headers, Crisp Select) -->
+        <!-- ===================================================================== -->
         <Style TargetType="DataGrid">
-            <Setter Property="Background" Value="#FFFFFF"/>
-            <Setter Property="BorderBrush" Value="#CFDDD6"/>
+            <Setter Property="Background" Value="{StaticResource FluentSurfaceBrush}"/>
+            <Setter Property="Foreground" Value="{StaticResource FluentTextPrimaryBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource FluentBorderBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="RowBackground" Value="#FFFFFF"/>
-            <Setter Property="AlternatingRowBackground" Value="#F9FCFA"/>
+            <Setter Property="RowBackground" Value="{StaticResource FluentSurfaceBrush}"/>
+            <Setter Property="AlternatingRowBackground" Value="{StaticResource FluentAltRowBrush}"/>
             <Setter Property="AlternationCount" Value="2"/>
-            <Setter Property="HorizontalGridLinesBrush" Value="#E6EFEA"/>
+            <Setter Property="HorizontalGridLinesBrush" Value="{StaticResource FluentDividerBrush}"/>
             <Setter Property="VerticalGridLinesBrush" Value="Transparent"/>
             <Setter Property="RowHeaderWidth" Value="0"/>
+            <Setter Property="MinRowHeight" Value="30"/>
+        </Style>
+        <Style TargetType="DataGridRow">
+            <Setter Property="MinHeight" Value="30"/>
+            <Setter Property="Background" Value="{StaticResource FluentSurfaceBrush}"/>
+            <Setter Property="Foreground" Value="{StaticResource FluentTextPrimaryBrush}"/>
+            <Style.Triggers>
+                <Trigger Property="ItemsControl.AlternationIndex" Value="1">
+                    <Setter Property="Background" Value="{StaticResource FluentAltRowBrush}"/>
+                </Trigger>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="{StaticResource FluentHoverSurfaceBrush}"/>
+                </Trigger>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="{StaticResource FluentAccentGridSelectionBrush}"/>
+                    <Setter Property="Foreground" Value="{StaticResource FluentTextPrimaryBrush}"/>
+                </Trigger>
+            </Style.Triggers>
         </Style>
         <Style TargetType="DataGridColumnHeader">
-            <Setter Property="Background" Value="#EEF4F1"/>
-            <Setter Property="Foreground" Value="#315049"/>
-            <Setter Property="FontSize" Value="12.5"/>
-            <Setter Property="Padding" Value="10,8"/>
-            <Setter Property="BorderBrush" Value="#D4E2DB"/>
+            <Setter Property="Background" Value="{StaticResource FluentSubtleSurfaceBrush}"/>
+            <Setter Property="Foreground" Value="{StaticResource FluentTextSecondaryBrush}"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="10,7"/>
+            <Setter Property="BorderBrush" Value="{StaticResource FluentBorderBrush}"/>
             <Setter Property="BorderThickness" Value="0,0,0,1"/>
         </Style>
         <Style TargetType="DataGridCell">
             <Setter Property="Padding" Value="10,6"/>
             <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Background" Value="Transparent"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="DataGridCell">
@@ -267,26 +939,26 @@
             </Setter>
             <Style.Triggers>
                 <Trigger Property="IsSelected" Value="True">
-                    <Setter Property="Background" Value="#E2F0EB"/>
-                    <Setter Property="Foreground" Value="#143630"/>
+                    <Setter Property="Background" Value="{StaticResource FluentAccentGridSelectionBrush}"/>
+                    <Setter Property="Foreground" Value="{StaticResource FluentTextPrimaryBrush}"/>
                 </Trigger>
             </Style.Triggers>
         </Style>
     </Window.Resources>
 
-    <DockPanel Background="#F1F5F3">
-        <!-- Top App Bar -->
-        <Border DockPanel.Dock="Top" Background="#153535" BorderBrush="#0E2626" BorderThickness="0,0,0,1" Padding="22,12">
+    <DockPanel Background="{StaticResource FluentCanvasBrush}">
+        <!-- Clean Fluent Top App Bar -->
+        <Border DockPanel.Dock="Top" Background="{StaticResource FluentSurfaceBrush}" BorderBrush="{StaticResource FluentBorderBrush}" BorderThickness="0,0,0,1" Padding="18,10">
             <DockPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                     <Button x:Name="WorkspaceButton" Style="{StaticResource HeaderButtonStyle}" Visibility="Collapsed" Content="打开配置…" ToolTip="Ctrl+O" Command="ApplicationCommands.Open"/>
                     <Button x:Name="WorkspaceSaveButton" Style="{StaticResource HeaderSaveButtonStyle}" Content="保存" ToolTip="Ctrl+S" Command="ApplicationCommands.Save" Visibility="Collapsed"/>
                     <Button x:Name="WorkspaceSaveAsButton" Style="{StaticResource HeaderButtonStyle}" Content="另存为…" ToolTip="Ctrl+Shift+S" Command="ApplicationCommands.SaveAs" Visibility="Collapsed"/>
                     <Button x:Name="WorkspaceSaveBaselineButton" Style="{StaticResource HeaderButtonStyle}" Content="保存基线…" ToolTip="保存当前配置为板级默认基线 (.csconfig)" Click="SaveBaselineClick" Visibility="Collapsed"/>
-                    <Menu x:Name="ExampleFiles" Visibility="Collapsed" VerticalAlignment="Center" Margin="0,0,4,0" Padding="4,3" Background="#214848" Foreground="#EFF7F5">
-                        <MenuItem Header="选择文件" Foreground="#EFF7F5" AutomationProperties.Name="选择文件">
-                            <MenuItem x:Name="OpenChoicesButton" Foreground="#17302E" Header="打开选择…" Click="OpenChoices"/>
-                            <MenuItem x:Name="SaveChoicesButton" Foreground="#17302E" Header="另存选择…" Click="SaveChoices"/>
+                    <Menu x:Name="ExampleFiles" Visibility="Collapsed" VerticalAlignment="Center" Margin="4,0" Background="Transparent" Foreground="{StaticResource FluentTextPrimaryBrush}">
+                        <MenuItem Header="选择文件" Style="{StaticResource FluentTopMenuItemStyle}" AutomationProperties.Name="选择文件">
+                            <MenuItem x:Name="OpenChoicesButton" Style="{StaticResource FluentSubMenuItemStyle}" Header="打开选择…" Click="OpenChoices"/>
+                            <MenuItem x:Name="SaveChoicesButton" Style="{StaticResource FluentSubMenuItemStyle}" Header="另存选择…" Click="SaveChoices"/>
                         </MenuItem>
                     </Menu>
                     <Button Visibility="Collapsed" Style="{StaticResource HeaderButtonStyle}" x:Name="ExampleButton" Content="C# 计算示例" Click="ToggleExample"/>
@@ -294,20 +966,21 @@
                     <Button Visibility="Collapsed" Style="{StaticResource HeaderButtonStyle}" x:Name="ExportButton" Content="导出头文件…" Click="Export" IsEnabled="False"/>
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <Border Width="8" Height="20" CornerRadius="3" Background="#34B391" Margin="0,0,12,0" VerticalAlignment="Center"/>
-                    <TextBlock x:Name="BannerTitle" Foreground="#F6FBFA" Text="CSConfig 配置" FontSize="19.5" VerticalAlignment="Center"/>
+                    <Border Width="4" Height="18" CornerRadius="2" Background="{StaticResource FluentAccentBrush}" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="BannerTitle" Foreground="{StaticResource FluentTextPrimaryBrush}" Text="CSConfig 配置" FontSize="15.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
                 </StackPanel>
             </DockPanel>
         </Border>
 
         <!-- Status Bar -->
-        <Border DockPanel.Dock="Bottom" Background="#E5EEEA" BorderBrush="#CFDDD6" BorderThickness="0,1,0,0" Padding="18,7">
+        <Border DockPanel.Dock="Bottom" Background="{StaticResource FluentSubtleSurfaceBrush}" BorderBrush="{StaticResource FluentBorderBrush}" BorderThickness="0,1,0,0" Padding="18,7">
             <StackPanel>
-                <TextBlock x:Name="Status" Text="请选择 .csconfig 配置文件。" FontSize="12.5" Foreground="#24423E" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
-                <TextBlock x:Name="RuntimeUpdate" Foreground="#4B6660" FontSize="12" TextWrapping="Wrap"/>
-                <Expander x:Name="RestorePanel" Visibility="Collapsed" Margin="0,4,0,0">
-                    <TextBox x:Name="RestoreMessages" IsReadOnly="True" TextWrapping="Wrap" MaxHeight="110"
-                             VerticalScrollBarVisibility="Auto" BorderThickness="0" Background="Transparent"/>
+                <TextBlock x:Name="Status" Text="请选择 .csconfig 配置文件。" FontSize="12" Foreground="{StaticResource FluentTextSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+                <TextBlock x:Name="RuntimeUpdate" Foreground="{StaticResource FluentTextHintBrush}" FontSize="11.5" Margin="0,1,0,0" TextWrapping="Wrap"/>
+                <Expander x:Name="RestorePanel" Visibility="Collapsed" Margin="0,4,0,0" Foreground="{StaticResource FluentTextPrimaryBrush}">
+                    <TextBox x:Name="RestoreMessages" Style="{StaticResource BorderlessReadOnlyTextBoxStyle}" TextWrapping="Wrap" MaxHeight="110"
+                             Margin="22,4,0,2" Foreground="{StaticResource FluentTextSecondaryBrush}" FontSize="12"
+                             VerticalScrollBarVisibility="Auto"/>
                 </Expander>
             </StackPanel>
         </Border>
@@ -316,50 +989,55 @@
             <!-- Welcome Card -->
             <Border x:Name="WelcomeCard" HorizontalAlignment="Center" VerticalAlignment="Center"
                     Visibility="{Binding ElementName=Welcome, Path=Visibility}"
-                    Background="#FFFFFF" BorderBrush="#D2E0DA" BorderThickness="1" CornerRadius="10" Padding="44,34">
-                <StackPanel x:Name="Welcome" HorizontalAlignment="Center" VerticalAlignment="Center" MinWidth="280">
-                    <TextBlock x:Name="WelcomeTitle" Text="CSConfig 配置编辑器" FontSize="24" Foreground="#153535" HorizontalAlignment="Center"/>
-                    <TextBlock Text="可执行 C# 设备树与强类型配置工作台" FontSize="13" Foreground="#5A756E" HorizontalAlignment="Center" Margin="0,6,0,18"/>
-                    <Button x:Name="WelcomeOpenButton" Style="{StaticResource PrimaryButtonStyle}" Content="打开配置文件…" Padding="18,8" Margin="0,4,0,0" Command="ApplicationCommands.Open" IsDefault="True"/>
-                    <Button x:Name="NewProjectButton" Content="从已配置项目新建配置…" Padding="18,8" Margin="0,10,0,0" Click="NewDocument"/>
+                    Background="{StaticResource FluentSurfaceBrush}" BorderBrush="{StaticResource FluentBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="46,36">
+                <StackPanel x:Name="Welcome" HorizontalAlignment="Center" VerticalAlignment="Center" MinWidth="300">
+                    <Border Width="36" Height="4" CornerRadius="2" Background="{StaticResource FluentAccentBrush}" HorizontalAlignment="Center" Margin="0,0,0,14"/>
+                    <TextBlock x:Name="WelcomeTitle" Text="CSConfig 配置编辑器" FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource FluentTextPrimaryBrush}" HorizontalAlignment="Center"/>
+                    <TextBlock Text="可执行 C# 设备树与强类型配置工作台" FontSize="12.5" Foreground="{StaticResource FluentTextSecondaryBrush}" HorizontalAlignment="Center" Margin="0,6,0,22"/>
+                    <Button x:Name="WelcomeOpenButton" Style="{StaticResource PrimaryButtonStyle}" Content="打开配置文件…" Padding="18,7" MinHeight="34" Margin="0,2,0,0" Command="ApplicationCommands.Open" IsDefault="True"/>
+                    <Button x:Name="NewProjectButton" Content="从已配置项目新建配置…" Padding="18,7" MinHeight="34" Margin="0,10,0,0" Click="NewDocument"/>
                 </StackPanel>
             </Border>
 
             <!-- Read-only Snapshot Recovery Panel -->
-            <DockPanel x:Name="SnapshotPanel" Visibility="Collapsed" Margin="18,14">
-                <StackPanel DockPanel.Dock="Top" Margin="0,0,0,10">
-                    <DockPanel>
-                        <Button x:Name="SnapshotRetryButton" Style="{StaticResource PrimaryButtonStyle}" DockPanel.Dock="Right" Content="重试自动恢复" Click="RetrySnapshot"/>
-                        <TextBlock Text="已保存的配置快照（只读）" FontSize="20"/>
-                    </DockPanel>
-                    <TextBox x:Name="SnapshotIssue" IsReadOnly="True" TextWrapping="Wrap" Margin="0,6" MaxHeight="100"
-                             VerticalScrollBarVisibility="Auto" Background="Transparent" BorderThickness="0"/>
-                    <TextBox x:Name="SnapshotSearch" Style="{StaticResource SearchBoxStyle}" TextChanged="SnapshotSearchChanged"
-                             ToolTip="搜索配置名、来源或原因" AutomationProperties.Name="搜索快照配置名、来源或原因"/>
-                </StackPanel>
-                <DataGrid x:Name="SnapshotGrid" IsReadOnly="True" AutoGenerateColumns="False" CanUserAddRows="False"
-                          HeadersVisibility="Column" GridLinesVisibility="Horizontal" EnableRowVirtualization="True"
-                          AutomationProperties.Name="已保存的用户值、有效值和原因">
-                    <DataGrid.Columns>
-                        <DataGridTextColumn Header="配置项" Binding="{Binding Name}" Width="2*"/>
-                        <DataGridTextColumn Header="用户值" Binding="{Binding UserValue}" Width="*"/>
-                        <DataGridTextColumn Header="有效值" Binding="{Binding EffectiveValue}" Width="*"/>
-                        <DataGridTextColumn Header="来源" Binding="{Binding Origin}" Width="*"/>
-                        <DataGridTextColumn Header="原因 / 声明位置" Binding="{Binding Reasons}" Width="2*">
-                            <DataGridTextColumn.ElementStyle>
-                                <Style TargetType="TextBlock"><Setter Property="TextWrapping" Value="Wrap"/></Style>
-                            </DataGridTextColumn.ElementStyle>
-                        </DataGridTextColumn>
-                    </DataGrid.Columns>
-                </DataGrid>
+            <DockPanel x:Name="SnapshotPanel" Visibility="Collapsed" Margin="16,14">
+                <Border DockPanel.Dock="Top" Background="{StaticResource FluentSurfaceBrush}" BorderBrush="{StaticResource FluentBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="16,14" Margin="0,0,0,12">
+                    <StackPanel>
+                        <DockPanel>
+                            <Button x:Name="SnapshotRetryButton" Style="{StaticResource PrimaryButtonStyle}" DockPanel.Dock="Right" Content="重试自动恢复" Click="RetrySnapshot"/>
+                            <TextBlock Text="已保存的配置快照（只读）" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource FluentTextPrimaryBrush}" VerticalAlignment="Center"/>
+                        </DockPanel>
+                        <TextBox x:Name="SnapshotIssue" Style="{StaticResource BorderlessReadOnlyTextBoxStyle}" TextWrapping="Wrap" Margin="0,8,0,10" MaxHeight="100"
+                                 Foreground="{StaticResource FluentTextSecondaryBrush}" VerticalScrollBarVisibility="Auto"/>
+                        <TextBox x:Name="SnapshotSearch" Style="{StaticResource SearchBoxStyle}" TextChanged="SnapshotSearchChanged"
+                                 ToolTip="搜索配置名、来源或原因" AutomationProperties.Name="搜索快照配置名、来源或原因"/>
+                    </StackPanel>
+                </Border>
+                <Border Background="{StaticResource FluentSurfaceBrush}" BorderBrush="{StaticResource FluentBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="1">
+                    <DataGrid x:Name="SnapshotGrid" IsReadOnly="True" AutoGenerateColumns="False" CanUserAddRows="False" BorderThickness="0"
+                              HeadersVisibility="Column" GridLinesVisibility="Horizontal" EnableRowVirtualization="True"
+                              AutomationProperties.Name="已保存的用户值、有效值和原因">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="配置项" Binding="{Binding Name}" Width="2*"/>
+                            <DataGridTextColumn Header="用户值" Binding="{Binding UserValue}" Width="*"/>
+                            <DataGridTextColumn Header="有效值" Binding="{Binding EffectiveValue}" Width="*"/>
+                            <DataGridTextColumn Header="来源" Binding="{Binding Origin}" Width="*"/>
+                            <DataGridTextColumn Header="原因 / 声明位置" Binding="{Binding Reasons}" Width="2*">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock"><Setter Property="TextWrapping" Value="Wrap"/></Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Border>
             </DockPanel>
 
             <!-- Main Workspace Tabs -->
-            <TabControl x:Name="WorkspaceTabs" Visibility="Collapsed" Background="#F1F5F3" BorderThickness="0" Padding="0">
+            <TabControl x:Name="WorkspaceTabs" Visibility="Collapsed" Background="{StaticResource FluentCanvasBrush}" BorderThickness="0" Padding="0">
                 <TabControl.Template>
                     <ControlTemplate TargetType="TabControl">
                         <DockPanel>
-                            <Border DockPanel.Dock="Top" Background="#FFFFFF" BorderBrush="#D5E2DC" BorderThickness="0,0,0,1" Padding="16,0">
+                            <Border DockPanel.Dock="Top" Background="{StaticResource FluentSurfaceBrush}" BorderBrush="{StaticResource FluentBorderBrush}" BorderThickness="0,0,0,1" Padding="16,0">
                                 <TabPanel IsItemsHost="True"/>
                             </Border>
                             <ContentPresenter ContentSource="SelectedContent"/>
@@ -376,18 +1054,18 @@
                         </Grid.ColumnDefinitions>
 
                         <!-- Left Catalog Card -->
-                        <Border Grid.Column="0" Background="#FFFFFF" BorderBrush="#D3E1DB" BorderThickness="1" CornerRadius="8" Padding="14,14,14,12">
+                        <Border Grid.Column="0" Background="{StaticResource FluentSurfaceBrush}" BorderBrush="{StaticResource FluentBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="14,12">
                             <DockPanel>
                                 <StackPanel DockPanel.Dock="Top">
                                     <DockPanel Margin="0,0,0,8">
-                                        <TextBlock DockPanel.Dock="Right" x:Name="Count" FontSize="12" VerticalAlignment="Center" Foreground="#56726B"/>
-                                        <TextBlock Text="配置目录" FontSize="16.5" Foreground="#153535"/>
+                                        <TextBlock DockPanel.Dock="Right" x:Name="Count" FontSize="11.5" VerticalAlignment="Center" Foreground="{StaticResource FluentTextHintBrush}"/>
+                                        <TextBlock Text="配置目录" FontSize="14.5" FontWeight="SemiBold" Foreground="{StaticResource FluentTextPrimaryBrush}"/>
                                     </DockPanel>
                                     <TextBox x:Name="Search" Style="{StaticResource SearchBoxStyle}"
                                              ToolTip="搜索配置名、提示或源路径" AutomationProperties.Name="搜索配置名、提示或源路径" TextChanged="FilterChanged"/>
-                                    <DockPanel Margin="0,9,0,8">
-                                        <CheckBox x:Name="ShowHidden" DockPanel.Dock="Right" VerticalAlignment="Center" Content="显示全部（含不可用项）" FontSize="12.5" Foreground="#3D5953" Click="VisibilityChanged"/>
-                                        <ComboBox x:Name="Grouping" Width="132" Padding="7,4" HorizontalAlignment="Left" SelectedIndex="0" SelectionChanged="FilterChanged">
+                                    <DockPanel Margin="0,8,0,8">
+                                        <CheckBox x:Name="ShowHidden" DockPanel.Dock="Right" VerticalAlignment="Center" Content="显示全部（含不可用项）" FontSize="12" Foreground="{StaticResource FluentTextSecondaryBrush}" Click="VisibilityChanged"/>
+                                        <ComboBox x:Name="Grouping" Width="136" HorizontalAlignment="Left" SelectedIndex="0" SelectionChanged="FilterChanged">
                                             <ComboBoxItem Content="按菜单浏览"/><ComboBoxItem Content="按源文件浏览"/>
                                         </ComboBox>
                                     </DockPanel>
@@ -396,7 +1074,7 @@
                                 <ListBox x:Name="Tree" SelectionMode="Single" SelectionChanged="Selected"
                                          PreviewKeyDown="TreePreviewKeyDown"
                                          PreviewMouseRightButtonDown="TreeRightButtonDown" ContextMenuOpening="TreeContextMenuOpening"
-                                         BorderBrush="#DCE7E2" BorderThickness="1" Background="#FCFDFD" Padding="3"
+                                         BorderBrush="{StaticResource FluentBorderBrush}" BorderThickness="1" Background="{StaticResource FluentSurfaceBrush}" Padding="3"
                                          HorizontalContentAlignment="Stretch"
                                          VirtualizingPanel.IsVirtualizing="True"
                                          VirtualizingPanel.VirtualizationMode="Recycling"
@@ -408,8 +1086,9 @@
                                          AutomationProperties.Name="配置目录">
                                     <ListBox.ItemContainerStyle>
                                         <Style TargetType="ListBoxItem">
-                                            <Setter Property="Padding" Value="5,2"/>
-                                            <Setter Property="Margin" Value="1,1"/>
+                                            <Setter Property="Padding" Value="4,2"/>
+                                            <Setter Property="Margin" Value="0,1"/>
+                                            <Setter Property="Foreground" Value="{StaticResource FluentTextPrimaryBrush}"/>
                                             <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
                                             <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
                                             <EventSetter Event="MouseDoubleClick" Handler="TreeItemDoubleClick"/>
@@ -417,18 +1096,37 @@
                                                 <Setter.Value>
                                                     <ControlTemplate TargetType="ListBoxItem">
                                                         <Border x:Name="RowBd" Background="Transparent" BorderBrush="Transparent"
-                                                                BorderThickness="1" CornerRadius="5" Padding="{TemplateBinding Padding}">
-                                                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                                                              VerticalAlignment="{TemplateBinding VerticalAlignment}"/>
+                                                                BorderThickness="0" CornerRadius="4" Padding="{TemplateBinding Padding}">
+                                                            <Grid>
+                                                                <Grid.ColumnDefinitions>
+                                                                    <ColumnDefinition Width="Auto"/>
+                                                                    <ColumnDefinition Width="*"/>
+                                                                </Grid.ColumnDefinitions>
+                                                                <Border x:Name="AccentPill"
+                                                                        Grid.Column="0"
+                                                                        Width="3" Height="16"
+                                                                        CornerRadius="1.5"
+                                                                        Margin="0,0,5,0"
+                                                                        VerticalAlignment="Center"
+                                                                        Background="Transparent"/>
+                                                                <ContentPresenter Grid.Column="1"
+                                                                                  HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                                                  VerticalAlignment="{TemplateBinding VerticalAlignment}"/>
+                                                            </Grid>
                                                         </Border>
                                                         <ControlTemplate.Triggers>
-                                                            <Trigger Property="IsMouseOver" Value="True">
-                                                                <Setter TargetName="RowBd" Property="Background" Value="#EFF6F3"/>
-                                                            </Trigger>
+                                                            <MultiTrigger>
+                                                                <MultiTrigger.Conditions>
+                                                                    <Condition Property="IsMouseOver" Value="True"/>
+                                                                    <Condition Property="IsSelected" Value="False"/>
+                                                                </MultiTrigger.Conditions>
+                                                                <Setter TargetName="RowBd" Property="Background" Value="{StaticResource FluentHoverSurfaceBrush}"/>
+                                                            </MultiTrigger>
                                                             <Trigger Property="IsSelected" Value="True">
-                                                                <Setter TargetName="RowBd" Property="Background" Value="#DFF0EA"/>
-                                                                <Setter TargetName="RowBd" Property="BorderBrush" Value="#9BC7B7"/>
-                                                                <Setter Property="Foreground" Value="#10332C"/>
+                                                                <Setter TargetName="RowBd" Property="Background" Value="{StaticResource FluentAccentSubtleBrush}"/>
+                                                                <Setter TargetName="AccentPill" Property="Background" Value="{StaticResource FluentAccentBrush}"/>
+                                                                <Setter Property="Foreground" Value="{StaticResource FluentTextPrimaryBrush}"/>
+                                                                <Setter Property="FontWeight" Value="Medium"/>
                                                             </Trigger>
                                                         </ControlTemplate.Triggers>
                                                     </ControlTemplate>
@@ -449,51 +1147,63 @@
                             </DockPanel>
                         </Border>
 
-                        <GridSplitter Grid.Column="1" Width="10" HorizontalAlignment="Stretch" Background="Transparent"/>
+                        <GridSplitter Grid.Column="1" Width="10" HorizontalAlignment="Stretch"/>
 
                         <!-- Right Detail Inspector Card -->
-                        <Border Grid.Column="2" Background="#FFFFFF" BorderBrush="#D3E1DB" BorderThickness="1" CornerRadius="8">
+                        <Border Grid.Column="2" Background="{StaticResource FluentSurfaceBrush}" BorderBrush="{StaticResource FluentBorderBrush}" BorderThickness="1" CornerRadius="6">
                             <ScrollViewer VerticalScrollBarVisibility="Auto">
                                 <ScrollViewer.Resources>
                                     <Style TargetType="TextBlock">
                                         <Setter Property="TextWrapping" Value="Wrap"/>
                                     </Style>
                                 </ScrollViewer.Resources>
-                                <StackPanel Margin="26,22">
-                                    <TextBlock x:Name="Breadcrumb" Visibility="Collapsed" Foreground="#56726B" FontSize="12" Margin="0,0,0,6"/>
-                                    <TextBlock x:Name="Kind" Foreground="#1E6F5C" FontSize="12.5"/>
+                                <StackPanel Margin="24,20">
+                                    <TextBlock x:Name="Breadcrumb" Visibility="Collapsed" Foreground="{StaticResource FluentTextHintBrush}" FontSize="11.5" Margin="0,0,0,6"/>
+                                    <TextBlock x:Name="Kind" Foreground="{StaticResource FluentAccentBrush}" FontSize="11.5" FontWeight="SemiBold"/>
                                     <WrapPanel Margin="0,4,0,6">
-                                        <TextBlock x:Name="Heading" Text="选择菜单或配置项" FontSize="22" Foreground="#14302D" VerticalAlignment="Center"/>
+                                        <TextBlock x:Name="Heading" Text="选择菜单或配置项" FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource FluentTextPrimaryBrush}" VerticalAlignment="Center"/>
                                         <Button x:Name="CopyTitleButton" Style="{StaticResource ChipButtonStyle}" Visibility="Collapsed" Content="复制名称" Margin="10,2,0,2"
                                                 VerticalAlignment="Center" ToolTip="复制当前条目的显示名称" Click="CopyHeadingClick"/>
                                     </WrapPanel>
-                                    <WrapPanel x:Name="SymbolPanel" Visibility="Collapsed" Margin="0,0,0,8">
-                                        <Border Background="#EEF5F2" BorderBrush="#CFE0D9" BorderThickness="1" CornerRadius="4" Padding="8,3" VerticalAlignment="Center">
-                                            <TextBlock x:Name="Symbol" FontFamily="Consolas" FontSize="12.5" Foreground="#1E5245" VerticalAlignment="Center"/>
+                                    <WrapPanel x:Name="SymbolPanel" Visibility="Collapsed" Margin="0,0,0,10">
+                                        <Border Background="{StaticResource FluentSubtleSurfaceBrush}" BorderBrush="{StaticResource FluentBorderBrush}" BorderThickness="1" CornerRadius="4" Padding="8,3" VerticalAlignment="Center">
+                                            <TextBlock x:Name="Symbol" FontFamily="Consolas" FontSize="12" Foreground="{StaticResource FluentTextPrimaryBrush}" VerticalAlignment="Center"/>
                                         </Border>
                                         <Button x:Name="CopyMacroButton" Style="{StaticResource ChipButtonStyle}" Content="复制宏名" Margin="8,0,0,0"
                                                 VerticalAlignment="Center" ToolTip="复制完整宏名（树中按 Ctrl+C）" Click="CopyMacroClick"/>
                                     </WrapPanel>
-                                    <TextBlock x:Name="State" Foreground="#3C5B54" FontSize="13" Margin="0,2,0,8"/>
+                                    <TextBlock x:Name="State" Foreground="{StaticResource FluentTextSecondaryBrush}" FontSize="12.5" LineHeight="20" Margin="0,2,0,10"/>
                                     <WrapPanel x:Name="SelectorLinks" Visibility="Collapsed" Margin="0,0,0,10"/>
                                     <local:ConfigFields x:Name="Fields"/>
-                                    <TextBlock x:Name="HelpTitle" FontSize="15" Foreground="#1A3A36" Margin="0,12,0,6"/>
-                                    <TextBox x:Name="Help" IsReadOnly="True" TextWrapping="Wrap" Foreground="#2B4743" BorderThickness="0" Padding="0" Background="Transparent"/>
-                                    <Expander x:Name="SourcePanel" Header="查看 C# 声明" Margin="0,18,0,0" Padding="0,4,0,0" Foreground="#234942" IsExpanded="False" Expanded="ExpandSource" Visibility="Collapsed">
+                                    <TextBlock x:Name="HelpTitle" FontSize="13.5" FontWeight="SemiBold" Foreground="{StaticResource FluentTextPrimaryBrush}" Margin="0,14,0,6"/>
+                                    <TextBox x:Name="Help" Style="{StaticResource BorderlessReadOnlyTextBoxStyle}" TextWrapping="Wrap" Foreground="{StaticResource FluentTextSecondaryBrush}" TextBlock.LineHeight="20"/>
+                                    <Expander x:Name="SourcePanel" Header="查看 C# 声明" Margin="0,18,0,0" Padding="0,6,0,0" Foreground="{StaticResource FluentTextPrimaryBrush}" IsExpanded="False" Expanded="ExpandSource" Visibility="Collapsed">
                                         <StackPanel>
-                                            <TextBlock x:Name="Location" Margin="0,6" FontFamily="Consolas" FontSize="12" Foreground="#48665E"/>
-                                            <Button x:Name="LocateSource" Content="定位源码目录…" Click="ChooseSourceRoot" HorizontalAlignment="Left" Visibility="Collapsed"/>
-                                            <TabControl Margin="0,6,0,0" Height="215" BorderBrush="#CFDDD6">
-                                                <TabItem x:Name="ConvertedTab" Header="CSConfig.cs" IsSelected="True">
-                                                    <TextBox x:Name="Converted" IsReadOnly="True" Padding="8" Background="#FAFCFB" BorderThickness="0" FontFamily="Consolas" FontSize="12" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"/>
-                                                </TabItem>
-                                                <TabItem x:Name="OriginalTab" Header="迁移对照（可选）" Selector.Selected="OriginalSelected">
-                                                    <DockPanel Background="#FAFCFB">
-                                                        <TextBlock x:Name="OriginalPath" DockPanel.Dock="Top" Margin="8,6" FontFamily="Consolas" FontSize="12" Foreground="#49605D"/>
-                                                        <TextBox x:Name="Original" IsReadOnly="True" Padding="8,4" Background="Transparent" BorderThickness="0" FontFamily="Consolas" FontSize="12" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"/>
-                                                    </DockPanel>
-                                                </TabItem>
-                                            </TabControl>
+                                            <TextBlock x:Name="Location" Margin="0,4,0,6" FontFamily="Consolas" FontSize="11.5" Foreground="{StaticResource FluentTextSecondaryBrush}"/>
+                                            <Button x:Name="LocateSource" Content="定位源码目录…" Click="ChooseSourceRoot" HorizontalAlignment="Left" Margin="0,0,0,6" Visibility="Collapsed"/>
+                                            <Border Background="{StaticResource FluentSurfaceBrush}" BorderBrush="{StaticResource FluentBorderBrush}" BorderThickness="1" CornerRadius="6" Margin="0,4,0,0">
+                                                <TabControl Height="220" BorderThickness="0" Background="Transparent" Padding="0">
+                                                    <TabControl.Template>
+                                                        <ControlTemplate TargetType="TabControl">
+                                                            <DockPanel>
+                                                                <Border DockPanel.Dock="Top" Background="{StaticResource FluentSurfaceBrush}" BorderBrush="{StaticResource FluentDividerBrush}" BorderThickness="0,0,0,1" Padding="6,0">
+                                                                    <TabPanel IsItemsHost="True"/>
+                                                                </Border>
+                                                                <ContentPresenter ContentSource="SelectedContent"/>
+                                                            </DockPanel>
+                                                        </ControlTemplate>
+                                                    </TabControl.Template>
+                                                    <TabItem x:Name="ConvertedTab" Style="{StaticResource SubTabItemStyle}" Header="CSConfig.cs" IsSelected="True">
+                                                        <TextBox x:Name="Converted" Style="{StaticResource CodeViewerTextBoxStyle}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"/>
+                                                    </TabItem>
+                                                    <TabItem x:Name="OriginalTab" Style="{StaticResource SubTabItemStyle}" Header="迁移对照（可选）" Selector.Selected="OriginalSelected">
+                                                        <DockPanel Background="{StaticResource FluentSubtleSurfaceBrush}">
+                                                            <TextBlock x:Name="OriginalPath" DockPanel.Dock="Top" Margin="10,7,10,4" FontFamily="Consolas" FontSize="11.5" Foreground="{StaticResource FluentTextSecondaryBrush}"/>
+                                                            <TextBox x:Name="Original" Style="{StaticResource CodeViewerTextBoxStyle}" Background="Transparent" Padding="10,4" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"/>
+                                                        </DockPanel>
+                                                    </TabItem>
+                                                </TabControl>
+                                            </Border>
                                         </StackPanel>
                                     </Expander>
                                 </StackPanel>
@@ -504,10 +1214,10 @@
 
                 <TabItem x:Name="HardwareTab" Style="{StaticResource ModernTabItemStyle}" Header="硬件视图" Visibility="Collapsed">
                     <ScrollViewer x:Name="HardwareViewScroll" VerticalScrollBarVisibility="Auto">
-                        <StackPanel x:Name="HardwareViewPanel" Margin="20,16">
-                            <Border Background="#FFFFFF" BorderBrush="#CFDDD6" BorderThickness="1" CornerRadius="8" Padding="18,14" Margin="0,0,0,18">
+                        <StackPanel x:Name="HardwareViewPanel" Margin="18,14">
+                            <Border Background="{StaticResource FluentSurfaceBrush}" BorderBrush="{StaticResource FluentBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="18,14" Margin="0,0,0,18">
                                 <StackPanel>
-                                    <TextBlock Text="硬件摘要" FontSize="17" Foreground="#153535" Margin="0,0,0,12"/>
+                                    <TextBlock Text="硬件摘要" FontSize="15" FontWeight="SemiBold" Foreground="{StaticResource FluentTextPrimaryBrush}" Margin="0,0,0,12"/>
                                     <Grid>
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="110"/>
@@ -521,67 +1231,71 @@
                                             <RowDefinition Height="Auto"/>
                                             <RowDefinition Height="Auto"/>
                                         </Grid.RowDefinitions>
-                                        <TextBlock Grid.Row="0" Grid.Column="0" Text="主板" Foreground="#526E67" Margin="0,3,8,6"/>
+                                        <TextBlock Grid.Row="0" Grid.Column="0" Text="主板" Foreground="{StaticResource FluentTextSecondaryBrush}" Margin="0,3,8,6"/>
                                         <TextBlock Grid.Row="0" Grid.Column="1" x:Name="HwMainBoard" TextWrapping="Wrap" Margin="0,3,16,6"/>
-                                        <TextBlock Grid.Row="0" Grid.Column="2" Text="芯片" Foreground="#526E67" Margin="0,3,8,6"/>
+                                        <TextBlock Grid.Row="0" Grid.Column="2" Text="芯片" Foreground="{StaticResource FluentTextSecondaryBrush}" Margin="0,3,8,6"/>
                                         <TextBlock Grid.Row="0" Grid.Column="3" x:Name="HwChip" TextWrapping="Wrap" Margin="0,3,0,6"/>
 
-                                        <TextBlock Grid.Row="1" Grid.Column="0" Text="架构" Foreground="#526E67" Margin="0,3,8,6"/>
+                                        <TextBlock Grid.Row="1" Grid.Column="0" Text="架构" Foreground="{StaticResource FluentTextSecondaryBrush}" Margin="0,3,8,6"/>
                                         <TextBlock Grid.Row="1" Grid.Column="1" x:Name="HwArchitecture" TextWrapping="Wrap" Margin="0,3,16,6"/>
-                                        <TextBlock Grid.Row="1" Grid.Column="2" Text="控制台" Foreground="#526E67" Margin="0,3,8,6"/>
+                                        <TextBlock Grid.Row="1" Grid.Column="2" Text="控制台" Foreground="{StaticResource FluentTextSecondaryBrush}" Margin="0,3,8,6"/>
                                         <TextBlock Grid.Row="1" Grid.Column="3" x:Name="HwConsole" FontFamily="Consolas" TextWrapping="Wrap" Margin="0,3,0,6"/>
 
-                                        <TextBlock Grid.Row="2" Grid.Column="0" Text="来源与指纹" Foreground="#526E67" Margin="0,3,8,6"/>
-                                        <TextBlock Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="3" x:Name="HwIdentityMeta" FontFamily="Consolas" FontSize="12" Foreground="#32524B" TextWrapping="Wrap" Margin="0,3,0,6"/>
+                                        <TextBlock Grid.Row="2" Grid.Column="0" Text="来源与指纹" Foreground="{StaticResource FluentTextSecondaryBrush}" Margin="0,3,8,6"/>
+                                        <TextBlock Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="3" x:Name="HwIdentityMeta" FontFamily="Consolas" FontSize="11.5" Foreground="{StaticResource FluentTextSecondaryBrush}" TextWrapping="Wrap" Margin="0,3,0,6"/>
 
-                                        <TextBlock Grid.Row="3" Grid.Column="0" Text="预留驱动" Foreground="#526E67" Margin="0,3,8,0"/>
+                                        <TextBlock Grid.Row="3" Grid.Column="0" Text="预留驱动" Foreground="{StaticResource FluentTextSecondaryBrush}" Margin="0,3,8,0"/>
                                         <TextBlock Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="3" x:Name="HwAlsoSupport" TextWrapping="Wrap" Margin="0,3,0,0"/>
                                     </Grid>
                                 </StackPanel>
                             </Border>
 
-                            <TextBlock Text="主板设备" FontSize="16" Foreground="#153535" Margin="0,0,0,8"/>
-                            <TextBlock x:Name="HwDevicesEmpty" Text="无已声明设备。" Foreground="#5B736C" Margin="0,0,0,12" Visibility="Collapsed"/>
-                            <DataGrid x:Name="HwDevicesGrid" IsReadOnly="True" AutoGenerateColumns="False" CanUserAddRows="False"
-                                      HeadersVisibility="Column" GridLinesVisibility="Horizontal" Margin="0,0,0,18"
-                                      AutomationProperties.Name="主板设备列表">
-                                <DataGrid.Columns>
-                                    <DataGridTextColumn Header="设备名" Binding="{Binding Name}" Width="140"/>
-                                    <DataGridTextColumn Header="外设族" Binding="{Binding Family}" Width="100"/>
-                                    <DataGridTextColumn Header="Compatible" Binding="{Binding Compatible}" Width="180"/>
-                                    <DataGridTextColumn Header="摘要" Binding="{Binding Summary}" Width="2*">
-                                        <DataGridTextColumn.ElementStyle>
-                                            <Style TargetType="TextBlock"><Setter Property="TextWrapping" Value="Wrap"/></Style>
-                                        </DataGridTextColumn.ElementStyle>
-                                    </DataGridTextColumn>
-                                    <DataGridTextColumn Header="声明来源" Binding="{Binding Source}" Width="*"/>
-                                </DataGrid.Columns>
-                            </DataGrid>
+                            <TextBlock Text="主板设备" FontSize="14.5" FontWeight="SemiBold" Foreground="{StaticResource FluentTextPrimaryBrush}" Margin="0,0,0,8"/>
+                            <TextBlock x:Name="HwDevicesEmpty" Text="无已声明设备。" Foreground="{StaticResource FluentTextSecondaryBrush}" Margin="0,0,0,12" Visibility="Collapsed"/>
+                            <Border Background="{StaticResource FluentSurfaceBrush}" BorderBrush="{StaticResource FluentBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="1" Margin="0,0,0,18">
+                                <DataGrid x:Name="HwDevicesGrid" IsReadOnly="True" AutoGenerateColumns="False" CanUserAddRows="False" BorderThickness="0"
+                                          HeadersVisibility="Column" GridLinesVisibility="Horizontal"
+                                          AutomationProperties.Name="主板设备列表">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="设备名" Binding="{Binding Name}" Width="140"/>
+                                        <DataGridTextColumn Header="外设族" Binding="{Binding Family}" Width="100"/>
+                                        <DataGridTextColumn Header="Compatible" Binding="{Binding Compatible}" Width="180"/>
+                                        <DataGridTextColumn Header="摘要" Binding="{Binding Summary}" Width="2*">
+                                            <DataGridTextColumn.ElementStyle>
+                                                <Style TargetType="TextBlock"><Setter Property="TextWrapping" Value="Wrap"/></Style>
+                                            </DataGridTextColumn.ElementStyle>
+                                        </DataGridTextColumn>
+                                        <DataGridTextColumn Header="声明来源" Binding="{Binding Source}" Width="*"/>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </Border>
 
-                            <TextBlock Text="设备别名" FontSize="16" Foreground="#153535" Margin="0,0,0,8"/>
-                            <TextBlock x:Name="HwAliasesEmpty" Text="未定义设备别名。" Foreground="#5B736C" Margin="0,0,0,12" Visibility="Collapsed"/>
-                            <DataGrid x:Name="HwAliasesGrid" IsReadOnly="True" AutoGenerateColumns="False" CanUserAddRows="False"
-                                      HeadersVisibility="Column" GridLinesVisibility="Horizontal" Margin="0,0,0,18"
-                                      AutomationProperties.Name="设备别名列表">
-                                <DataGrid.Columns>
-                                    <DataGridTextColumn Header="别名" Binding="{Binding Alias}" Width="*"/>
-                                    <DataGridTextColumn Header="外设族" Binding="{Binding Family}" Width="*"/>
-                                    <DataGridTextColumn Header="目标设备" Binding="{Binding TargetDisplay}" Width="*"/>
-                                    <DataGridTextColumn Header="类型" Binding="{Binding KindDisplay}" Width="100"/>
-                                </DataGrid.Columns>
-                            </DataGrid>
+                            <TextBlock Text="设备别名" FontSize="14.5" FontWeight="SemiBold" Foreground="{StaticResource FluentTextPrimaryBrush}" Margin="0,0,0,8"/>
+                            <TextBlock x:Name="HwAliasesEmpty" Text="未定义设备别名。" Foreground="{StaticResource FluentTextSecondaryBrush}" Margin="0,0,0,12" Visibility="Collapsed"/>
+                            <Border Background="{StaticResource FluentSurfaceBrush}" BorderBrush="{StaticResource FluentBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="1" Margin="0,0,0,18">
+                                <DataGrid x:Name="HwAliasesGrid" IsReadOnly="True" AutoGenerateColumns="False" CanUserAddRows="False" BorderThickness="0"
+                                          HeadersVisibility="Column" GridLinesVisibility="Horizontal"
+                                          AutomationProperties.Name="设备别名列表">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="别名" Binding="{Binding Alias}" Width="*"/>
+                                        <DataGridTextColumn Header="外设族" Binding="{Binding Family}" Width="*"/>
+                                        <DataGridTextColumn Header="目标设备" Binding="{Binding TargetDisplay}" Width="*"/>
+                                        <DataGridTextColumn Header="类型" Binding="{Binding KindDisplay}" Width="100"/>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </Border>
 
-                            <TextBlock Text="衍生板" FontSize="16" Foreground="#153535" Margin="0,0,0,8"/>
-                            <TextBlock x:Name="HwDerivedBoardsEmpty" Text="无衍生板定义。" Foreground="#5B736C" Margin="0,0,0,12" Visibility="Collapsed"/>
+                            <TextBlock Text="衍生板" FontSize="14.5" FontWeight="SemiBold" Foreground="{StaticResource FluentTextPrimaryBrush}" Margin="0,0,0,8"/>
+                            <TextBlock x:Name="HwDerivedBoardsEmpty" Text="无衍生板定义。" Foreground="{StaticResource FluentTextSecondaryBrush}" Margin="0,0,0,12" Visibility="Collapsed"/>
                             <ItemsControl x:Name="HwDerivedBoardsList" Margin="0,0,0,18">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
-                                        <Border Background="#FFFFFF" BorderBrush="#CFDDD6" BorderThickness="1" CornerRadius="8" Margin="0,0,0,10" Padding="10,6">
-                                            <Expander Header="{Binding Header}" IsExpanded="True" Foreground="#1C4039">
+                                        <Border Background="{StaticResource FluentSurfaceBrush}" BorderBrush="{StaticResource FluentBorderBrush}" BorderThickness="1" CornerRadius="6" Margin="0,0,0,10" Padding="12,8">
+                                            <Expander Header="{Binding Header}" IsExpanded="True" Foreground="{StaticResource FluentTextPrimaryBrush}">
                                                 <StackPanel Margin="4,8,4,4">
-                                                    <TextBlock Text="设备" Foreground="#455F58" Margin="0,0,0,6"/>
+                                                    <TextBlock Text="设备" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource FluentTextSecondaryBrush}" Margin="0,0,0,6"/>
                                                     <DataGrid ItemsSource="{Binding Devices}" IsReadOnly="True" AutoGenerateColumns="False" CanUserAddRows="False"
-                                                              HeadersVisibility="Column" GridLinesVisibility="Horizontal" Margin="0,0,0,10">
+                                                              HeadersVisibility="Column" GridLinesVisibility="Horizontal" Margin="0,0,0,12">
                                                         <DataGrid.Columns>
                                                             <DataGridTextColumn Header="设备名" Binding="{Binding Name}" Width="140"/>
                                                             <DataGridTextColumn Header="外设族" Binding="{Binding Family}" Width="100"/>
@@ -590,7 +1304,7 @@
                                                             <DataGridTextColumn Header="声明来源" Binding="{Binding Source}" Width="*"/>
                                                         </DataGrid.Columns>
                                                     </DataGrid>
-                                                    <TextBlock Text="别名" Foreground="#455F58" Margin="0,0,0,6"/>
+                                                    <TextBlock Text="别名" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource FluentTextSecondaryBrush}" Margin="0,0,0,6"/>
                                                     <DataGrid ItemsSource="{Binding Aliases}" IsReadOnly="True" AutoGenerateColumns="False" CanUserAddRows="False"
                                                               HeadersVisibility="Column" GridLinesVisibility="Horizontal">
                                                         <DataGrid.Columns>
@@ -607,30 +1321,32 @@
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
 
-                            <TextBlock Text="硬件锁定配置项与来源" FontSize="16" Foreground="#153535" Margin="0,0,0,8"/>
+                            <TextBlock Text="硬件锁定配置项与来源" FontSize="14.5" FontWeight="SemiBold" Foreground="{StaticResource FluentTextPrimaryBrush}" Margin="0,0,0,8"/>
                             <TextBox x:Name="HwLockedSearch" Style="{StaticResource SearchBoxStyle}" Margin="0,0,0,10" TextChanged="HwLockedSearchChanged"
                                      ToolTip="搜索被硬件锁定的配置项或来源" AutomationProperties.Name="搜索硬件锁定配置项"/>
-                            <DataGrid x:Name="HwLockedSymbolsGrid" IsReadOnly="True" AutoGenerateColumns="False" CanUserAddRows="False"
-                                      HeadersVisibility="Column" GridLinesVisibility="Horizontal" MouseDoubleClick="HwLockedDoubleClick"
-                                      AutomationProperties.Name="硬件锁定配置项列表">
-                                <DataGrid.Columns>
-                                    <DataGridTextColumn Header="配置符号" Binding="{Binding FormattedSymbol}" Width="1.5*"/>
-                                    <DataGridTextColumn Header="锁定值" Binding="{Binding Value}" Width="*"/>
-                                    <DataGridTextColumn Header="类别" Binding="{Binding Category}" Width="*"/>
-                                    <DataGridTextColumn Header="来源" Binding="{Binding Provenance}" Width="2*">
-                                        <DataGridTextColumn.ElementStyle>
-                                            <Style TargetType="TextBlock"><Setter Property="TextWrapping" Value="Wrap"/></Style>
-                                        </DataGridTextColumn.ElementStyle>
-                                    </DataGridTextColumn>
-                                    <DataGridTemplateColumn Header="操作" Width="84">
-                                        <DataGridTemplateColumn.CellTemplate>
-                                            <DataTemplate>
-                                                <Button Style="{StaticResource ChipButtonStyle}" Content="定位" Margin="2" Tag="{Binding RawSymbol}" Click="JumpToLockedSymbolClick"/>
-                                            </DataTemplate>
-                                        </DataGridTemplateColumn.CellTemplate>
-                                    </DataGridTemplateColumn>
-                                </DataGrid.Columns>
-                            </DataGrid>
+                            <Border Background="{StaticResource FluentSurfaceBrush}" BorderBrush="{StaticResource FluentBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="1">
+                                <DataGrid x:Name="HwLockedSymbolsGrid" IsReadOnly="True" AutoGenerateColumns="False" CanUserAddRows="False" BorderThickness="0"
+                                          HeadersVisibility="Column" GridLinesVisibility="Horizontal" MouseDoubleClick="HwLockedDoubleClick"
+                                          AutomationProperties.Name="硬件锁定配置项列表">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="配置符号" Binding="{Binding FormattedSymbol}" Width="1.5*"/>
+                                        <DataGridTextColumn Header="锁定值" Binding="{Binding Value}" Width="*"/>
+                                        <DataGridTextColumn Header="类别" Binding="{Binding Category}" Width="*"/>
+                                        <DataGridTextColumn Header="来源" Binding="{Binding Provenance}" Width="2*">
+                                            <DataGridTextColumn.ElementStyle>
+                                                <Style TargetType="TextBlock"><Setter Property="TextWrapping" Value="Wrap"/></Style>
+                                            </DataGridTextColumn.ElementStyle>
+                                        </DataGridTextColumn>
+                                        <DataGridTemplateColumn Header="操作" Width="84">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <Button Style="{StaticResource ChipButtonStyle}" Content="定位" Margin="2" Tag="{Binding RawSymbol}" Click="JumpToLockedSymbolClick"/>
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </Border>
                         </StackPanel>
                     </ScrollViewer>
                 </TabItem>
