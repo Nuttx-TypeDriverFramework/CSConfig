@@ -7,12 +7,23 @@ namespace CSConfig.Hardware;
 
 public sealed record DtbPartition(ulong Address, ulong Size, SourceRef? Source = null)
 {
+    /// <summary>
+    /// True when the firmware boots exclusively from its compiled-in <c>g_os_default_dtb[]</c>
+    /// without reserving an external Flash DTB partition.
+    /// </summary>
+    public bool IsEmbedded => Address == 0 && Size == 0;
+
     public static DtbPartition Flash(
         ulong address,
         ulong size,
         [CallerFilePath] string file = "",
         [CallerMemberName] string member = "") =>
         new(address, size, new SourceRef(file, member));
+
+    public static DtbPartition Embedded(
+        [CallerFilePath] string file = "",
+        [CallerMemberName] string member = "") =>
+        new(0, 0, new SourceRef(file, member));
 }
 
 public sealed record DriverSupport(
